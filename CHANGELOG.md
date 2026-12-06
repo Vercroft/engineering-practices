@@ -7,6 +7,8 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §7B.4, container images too: a `docker://` step, a job container and a service image are pinned by sha256
+  digest with a version comment; zizmor does not flag a tag-only `docker://` step, so a test guards it (§4.7).
 - §4.7, tests protect behaviour, not the code's own settings: name the failure a test prevents, add none a tool in
   CI already catches, no change-detector tests except one guarding a written security or policy rule, and delete
   an existing one in its own commit; §4.1 points to it; the leak patterns allow links to testing.googleblog.com,
