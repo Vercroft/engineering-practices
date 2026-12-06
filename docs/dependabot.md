@@ -1,6 +1,7 @@
 # Dependabot
 
-How we use Dependabot (decision, 2026-10-21; monthly, grouped and tool-checked since 2026-11-06), adopted by
+How we use Dependabot (decision, 2026-10-21; monthly, grouped and tool-checked since 2026-11-06; one pull request a
+month per repository since 2026-12-06), adopted by
 standard §7B.1, §7B.12 to §7B.14 and §7C.4. Researched 2026-10-21; the runtime-versions rule (15) researched
 2026-10-26; the monthly policy and the 7-day tools researched and run 2026-11-06.
 
@@ -37,6 +38,21 @@ Primary:
 - [ZIZ] [zizmor audits](https://docs.zizmor.sh/audits/): `bot-conditions`, `dangerous-triggers`, `template-injection`,
   `dependabot-cooldown`
 - [ALR] [Dependabot alerts REST API](https://docs.github.com/en/rest/dependabot/alerts) (`dismissed_reason`)
+- Multi-ecosystem groups (read 2026-12-06):
+  - [MEC] [Multi-ecosystem updates](https://docs.github.com/en/code-security/concepts/supply-chain-security/multi-ecosystem-updates):
+    "Multi-ecosystem updates combine dependency updates across multiple package ecosystems into a single pull
+    request"; an entry joins with `multi-ecosystem-group` and must set `patterns`; `milestone`, `commit-message`,
+    `target-branch` and `pull-request-branch-name` are group-only ("Attempting to set these options at the ecosystem
+    level will cause a configuration error")
+  - [MEG] [Configuring multi-ecosystem updates](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/configuring-multi-ecosystem-updates):
+    the group and its `schedule` sit under the top-level `multi-ecosystem-groups`; "Use `["*"]` to include all
+    dependencies". [OPT] still lists `schedule.interval` under each entry; the schema [SCH] makes it optional on an
+    entry that names a group, and we follow [MEC] and [MEG]
+  - [SCH] SchemaStore's [Dependabot schema](https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/dependabot-2.0.json): a group takes
+    `schedule` (with `time` and `timezone`), `open-pull-requests-limit` and `update-types`
+  - [BLOG] GitHub's blog, [Tame Dependabot: Group your updates, slow the cadence, keep security fast](https://github.blog/security/supply-chain-security/tame-dependabot-group-your-updates-slow-the-cadence-keep-security-fast/)
+    (2026-07-29): security updates are raised "independent of your `schedule` and separate from your version-update
+    groups"
 - Support policies behind rule 15 (read 2026-10-26):
   - [PGV] [PostgreSQL, versioning policy](https://www.postgresql.org/support/versioning/)
   - [PYV] [Python developer's guide, status of Python versions](https://devguide.python.org/versions/)
@@ -52,6 +68,16 @@ Practitioner evidence:
 - [COOL] William Woodruff, [We should all be using dependency cooldowns](https://blog.yossarian.net/2025/11/21/We-should-all-be-using-dependency-cooldowns) (2025-11-21)
 - [BST] BoostSecurity, [Weaponizing Dependabot: Pwn Request at its Finest](https://labs.boostsecurity.io/articles/weaponizing-dependabot-pwn-request-at-its-finest/)
   (2025-06-01, updated 2026-01)
+- [DC13602] [dependabot-core #13602](https://github.com/dependabot/dependabot-core/pull/13602): GitHub's validator
+  rejects `update-types` on an entry in a multi-ecosystem group; an `ignore` rule on the entry is the workaround
+- [DC17013] [dependabot-core #17013](https://github.com/dependabot/dependabot-core/issues/17013) (open, read
+  2026-12-06): a group set to `update-types: [minor, patch]` opened no pull request for the majors it left out
+- [DC16319] [dependabot-core #16319](https://github.com/dependabot/dependabot-core/issues/16319) (open, read
+  2026-12-06): a group with `applies-to: security-updates` never grouped; each alert got its own pull request,
+  also for an entry in a multi-ecosystem group (comment of 2026-12-02, whose job definitions show
+  `"dependency-groups":[]`)
+- [OBLT] [elastic/oblt-aw #1942](https://github.com/elastic/oblt-aw/pull/1942) (open, read 2026-12-06): a
+  multi-ecosystem migration that keeps `cooldown` on each entry and puts `open-pull-requests-limit` on the group
 - [FV] Filippo Valsorda, [Turn Dependabot Off](https://words.filippo.io/dependabot/) (2026-02-20); coverage:
   [The Register](https://www.theregister.com/2026/02/24/github_dependabot_noise_machine/) (2026-02-24),
   [DevClass](https://www.devclass.com/security/2026/02/26/github-dependabot-is-a-noise-machine-and-should-be-turned-off-says-go-library-maintainer/4091858)
@@ -64,23 +90,27 @@ was found; Cargo has no stable release-age setting, and the go command has none
 
 ## Rules
 
-1. **Version updates on, monthly, grouped, with a 7-day cooldown and an open-PR limit** (template below; decision,
-   2026-11-06). Minor and patch updates share one PR per ecosystem [OPR]; a major update gets its own PR (Dependabot ignores a
-   language runtime's new language version, that is Node majors and Python 3.x minors such as 3.14 to 3.15, a database's
-   major and a base image's major; each is planned instead, rule 15). Cooldown: Dependabot's own default is 3 days [OPT],
+1. **Version updates on, in one pull request a month per repository, with a 7-day cooldown and an open-PR limit**
+   (template below; decision, 2026-11-06; one pull request since 2026-12-06). Every entry joins one monthly
+   multi-ecosystem group with `patterns: ["*"]`, so all ecosystems' updates arrive together [MEC], [MEG]. The group sets
+   no `update-types`: on a group it drops the excluded majors altogether [DC17013], and an entry cannot set it
+   [DC13602]. So majors come in the same pull request, except those an `ignore` rule holds (a language runtime's new
+   language version, that is Node majors and Python 3.x minors such as 3.14 to 3.15, a database's major and a base
+   image's major; each is planned instead, rule 15). `cooldown` stays on each entry and the PR limit goes on the group
+   [OBLT], [SCH]. Cooldown: Dependabot's own default is 3 days [OPT],
    [CHG]; we set `default-days: 7`, the standard's cooldown and [COOL]'s figure, and keep it with a monthly run because
    a release made on the 30th is only a day old on the 1st. uv's docs say to match
    `exclude-newer` with the same cooldown "to avoid ending up with pull requests where uv would not be able to lock the
    dependencies" [UVD].
-2. **Security updates on, grouped per ecosystem, and still immediate** (Dependabot opens a pull request for every open alert that has a patch [DSU]). A group with `applies-to: security-updates`
-   groups them; Dependabot does not group security updates with version updates [OPT]. They skip the cooldown ("The
+2. **Security updates on, outside the group, and still immediate** (Dependabot opens a pull request for every open alert that has a patch [DSU]),
+   "independent of your `schedule` and separate from your version-update groups" [BLOG]. No group with
+   `applies-to: security-updates`: the docs do not say an entry in a multi-ecosystem group may keep one, and in practice
+   such a group opened one pull request per alert anyway [DC16319]; a security fix is rare, so each comes alone. They skip the cooldown ("The
    `cooldown` option is only available for *version* updates, not *security* updates", read 2026-10-21) and the PR limit
    (a "separate, fixed limit of 10 open pull requests") [OPT]. **A young security fix waits (decision, 2026-11-06):** the
    `dependency-age` check keeps its pull request red until the version is 7 days old, and the daily re-run turns it
    green. Only an emergency (standard §7B.14; an actively exploited vulnerability, for example one listed in [KEV]) uses an exception, made in a separate pull request that is merged first
-   (rule 10 forbids pushing to the Dependabot branch). Whether `schedule` leaves grouped security updates immediate,
-   and how a group behaves when alerts arrive on different days, is checked on the first run in the first repository
-   that adopts this.
+   (rule 10 forbids pushing to the Dependabot branch).
 3. **Dependabot opens the PR; it never merges.** Check CI on the exact head and request a maintainer's review
    (Dependabot's `reviewers` option was removed in 2025 in favour of CODEOWNERS [REV]); a maintainer merges it as
    standard §6.13 says.
@@ -252,101 +282,76 @@ this section is the design they follow.
 
 Copy to `.github/dependabot.yml` and keep only the ecosystems the repository uses (a plain npm project moves to pnpm first, rule 5). For several manifests, replace
 `directory` with `directories: ["/", "/frontend"]`. Add `docker-compose` in the same shape as `docker` where compose
-files pin images. The comments name no internal rules, so any repository copies it as is.
+files pin images. The schedule is in UTC, which names no one's location. The comments name no internal rules, so
+any repository copies it as is.
 
 ```yaml
 version: 2
+
+multi-ecosystem-groups:
+  # Every ecosystem below joins this group: its version updates, majors included, come in one pull request a month.
+  # An ignore rule holds a runtime's new version for a planned upgrade. Security updates are not grouped: each opens
+  # at once, outside this schedule.
+  monthly:
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
 
 updates:
   # npm, pnpm and yarn all use the "npm" ecosystem.
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7 # must match pnpm minimumReleaseAge (10080 minutes)
-    groups:
-      npm-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      npm-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7 # must match uv exclude-newer = "7 days"
-    groups:
-      uv-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      uv-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: cargo
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      cargo-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      cargo-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    open-pull-requests-limit: 3
 
   # Updates the channel in rust-toolchain.toml.
   - package-ecosystem: rust-toolchain
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 1
 
   # Go modules: the main module and tools/go.mod.
   - package-ecosystem: gomod
     directories: ["/", "/tools"]
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      gomod-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      gomod-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    open-pull-requests-limit: 3
 
   # A runtime, database or base image is a held image (rule 15): list its majors under `ignore`, in every
   # docker and docker-compose entry that reads it. Python and golang also ignore "version-update:semver-minor".
-  # GitHub offers no security updates for Docker, so there is no security group here (rule 5).
   - package-ecosystem: docker
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      docker-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
     ignore:
       - dependency-name: node
         update-types: ["version-update:semver-major"]
@@ -354,44 +359,28 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: golang
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-    open-pull-requests-limit: 3
 
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      github-actions-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      github-actions-security:
-        applies-to: security-updates
-        patterns: ["*"]
-    open-pull-requests-limit: 3
 
   # The pinned remote hooks in .pre-commit-config.yaml (local hooks have no rev).
   - package-ecosystem: pre-commit
     directory: /
-    schedule:
-      interval: monthly
+    multi-ecosystem-group: monthly
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      pre-commit-minor-and-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-    open-pull-requests-limit: 3
 ```
 
 Dependabot lists `pre-commit` as an ecosystem, with cooldown `default-days` supported [ECO], [OPT], but whether it
 updates a hook pinned by commit SHA, with its tag comment, is unproven until its first pull request in a repository;
 until then the hook pins are checked by hand monthly.
 
-Checked 2026-11-06 against the Dependabot schema with `check-jsonschema --builtin-schema vendor.dependabot` (0.39.0); the same file with `security-update` for `security-updates` fails it. Checked again 2026-11-16 with the gomod entry and the `golang` ignore, with the same result. Whether GitHub accepts each ecosystem is only shown by its first run in a repository.
+Checked 2026-11-06 against the Dependabot schema with `check-jsonschema --builtin-schema vendor.dependabot` (0.39.0); the same file with `security-update` for `security-updates` fails it. Checked again 2026-11-16 with the gomod entry and the `golang` ignore, with the same result. The multi-ecosystem shape checked 2026-12-06 with 0.40.0: it passes, and the same file fails with a misspelt `multi-ecosystem-group` or a group without `schedule`. Whether GitHub accepts each ecosystem is only shown by its first run in a repository; how the first monthly run behaves (one pull request, majors inside it, the cooldown honoured, security pull requests still separate) is checked on that run in the first repository that adopts this.
 
 ## Settled practice and where practitioners disagree
 
@@ -405,8 +394,10 @@ Disputed, and what we chose:
 - **Cooldowns versus pnpm's age check.** [CM] lists turning the check off or relaxing it as fixes; [DC] asks
   Dependabot to read pnpm's setting instead. We keep the check strict and re-run (rule 6).
 - **Update cadence.** Weekly grouped runs were the first choice; monthly was chosen on 2026-11-06 so that many
-  repositories produce few pull requests. The cost is that a base image's non-urgent patch (GitHub offers no security
-  updates for Docker, rule 5) can wait about five weeks; an actively exploited one does not (standard §7B.14).
+  repositories produce few pull requests, and one pull request a month per repository on 2026-12-06 [MEC], so that a
+  repository nobody opens for a month holds one update pull request, not one per ecosystem. The cost is that a base
+  image's non-urgent patch (GitHub offers no security updates for Docker, rule 5) can wait about five weeks; an
+  actively exploited one does not (standard §7B.14).
 - **Tools for the 7-day rule.** A tool that checks lockfile ages must be judged before it is adopted: the age of its
   repository and of its releases, how many maintainers it has, whether its commits and tags are signed, whether its
   package metadata matches its repository, and whether it reads the pins that matter here (container images among them).
@@ -422,3 +413,4 @@ Disputed, and what we chose:
 |---|---|---|
 | 2026-11-06 | Version updates monthly; minor and patch grouped per ecosystem; security updates grouped per ecosystem and immediate; a young security fix waits for the 7-day age; the 7-day rule is checked by tools (package-manager settings, Dependabot's cooldown, an image-age check) in a `dependency-age` workflow, with a daily re-run on Dependabot pull requests; an actively exploited vulnerability in a runtime, base image or OS is patched at once; a plain npm project moves to pnpm when its repository adopts this. | standard §7B.1, §7B.13, §7B.14; rules 1, 2, 4, 13 |
 | 2026-11-18 | The pinned remote pre-commit hooks get a monthly `pre-commit` entry with the 7-day cooldown; until its first pull request shows it keeps a SHA pin with its tag comment, the hook pins are checked by hand monthly. | standard §7B.1, §7C.6; template |
+| 2026-12-06 | One version-update pull request a month per repository: every ecosystem joins one monthly multi-ecosystem group with `patterns: ["*"]`; majors come in it unless an `ignore` rule holds them; the cooldown stays on each entry and the PR limit moves to the group; no security group, so each security update opens at once on its own. | standard §7B.1; rules 1, 2; template |

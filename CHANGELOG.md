@@ -43,6 +43,11 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Changed
 
+- §7B.1 and docs/dependabot.md: one Dependabot version-update pull request a month per repository, through one
+  monthly multi-ecosystem group with majors inside unless an ignore rule holds them; the cooldown stays on each entry;
+  security updates are no longer grouped and each opens at once; the template and this repository's own
+  `.github/dependabot.yml` follow.
+
 - docs/documentation.md: the decision record template has an optional `Decided by:` line, for where more than one
   person can decide or who decided matters later.
 - docs/suppressions.md: zizmor ignores (`# zizmor: ignore[<rule>]  # reason`) are listed and checked like other
