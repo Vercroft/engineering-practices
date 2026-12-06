@@ -282,8 +282,8 @@ this section is the design they follow.
 
 Copy to `.github/dependabot.yml` and keep only the ecosystems the repository uses (a plain npm project moves to pnpm first, rule 5). For several manifests, replace
 `directory` with `directories: ["/", "/frontend"]`. Add `docker-compose` in the same shape as `docker` where compose
-files pin images. Set `timezone` to the maintainers' own. The comments name no internal rules, so any repository
-copies it as is.
+files pin images. The schedule is in UTC, which names no one's location. The comments name no internal rules, so
+any repository copies it as is.
 
 ```yaml
 version: 2
@@ -296,7 +296,7 @@ multi-ecosystem-groups:
     schedule:
       interval: monthly
       time: "06:00"
-      timezone: Europe/Paris
+      timezone: Etc/UTC
     open-pull-requests-limit: 3
 
 updates:
