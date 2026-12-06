@@ -74,6 +74,9 @@ regexes = ['''(?i)^(?:dev\.to|www\.thoughtworks\.com)$''']
 [[rules.allowlists]]
 description = "reviewed public host cited by standard §6.14"
 regexes = ['''(?i)^smartbear\.com$''']
+[[rules.allowlists]]
+description = "reviewed public host cited by standard §4.7"
+regexes = ['''(?i)^testing\.googleblog\.com$''']
 
 # GitHub App installation tokens in the stateless ghs_APPID_JWT form (https://github.blog/changelog/2026-10-02-stateless-github-app-installation-tokens-rolled-out/), which the default github-app-token rule misses.
 [[rules]]
