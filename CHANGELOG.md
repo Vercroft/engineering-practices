@@ -7,6 +7,13 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/suppressions.md: Pyrefly suppressions (`# pyrefly: ignore[code]  # reason`) are listed and checked like the
+  others, a repository that runs Pyrefly reads only its own ignore comments (`enabled-ignores`) and fails a stale
+  one (`unused-ignore`), and a line may carry several suppressions, each with its own reason and its own line in
+  `.suppressions`; the check script's sha256 changes, and a vendored copy that has a two-suppression line needs a
+  real reason for each part. Decision record: docs/decisions/2026-12-11-pyrefly-as-a-second-type-checker.md.
+  A `# type: ignore[code]` must start the line's comment: one after a remark or after another suppression is refused,
+  because mypy does not read it there.
 - §7B.4, container images too: a `docker://` step, a job container and a service image are pinned by sha256
   digest with a version comment; zizmor does not flag a tag-only `docker://` step, so a test guards it (§4.7).
 - §4.7, tests protect behaviour, not the code's own settings: name the failure a test prevents, add none a tool in

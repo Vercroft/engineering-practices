@@ -25,7 +25,7 @@ the last column.
 | `docs/` | One guide per language or tool; `docs/decisions/` holds why a rule exists |
 | `.github/` | CI, link, CodeQL and Scorecard workflows; the Dependabot file |
 | `.github/requirements/` | Hash-pinned CI tools (pre-commit, reuse, zizmor) |
-| `tests/` | The gate test (standard library only): `python3 -B -m unittest discover -s tests` |
+| `tests/` | The gate test and the suppression script's tests (standard library only): `python3 -B -m unittest discover -s tests` |
 | `.suppressions`, `scripts/check-suppressions.sh` | Every lint suppression, one line each, and the check that lists them (a copy of docs/suppressions.md's script) |
 | `.gitleaks.toml`, `.pre-commit-config.yaml` | The leak patterns and the hooks |
 | `CHANGELOG.md` | One line per change, newest release first |
@@ -37,8 +37,9 @@ the last column.
 - Nothing private goes here (standard §0): no private repository, machine, vendor or account names, and no personal
   data. Public links go only to well-known documentation sites.
 - `.gitleaks.toml` holds patterns only, never the names of private things (standard §0.7).
-- A suppression (`# noqa`, `# type: ignore` or `# zizmor: ignore[rule]`, each with a reason) is listed in
-  `.suppressions` as `path: comment`, sorted; the `suppressions` hook fails on any difference (docs/suppressions.md).
+- A suppression (`# noqa`, `# type: ignore`, `# pyrefly: ignore[code]` or `# zizmor: ignore[rule]`, each with a
+  reason) is listed in `.suppressions` as `path: comment`, one line for each suppression, sorted; the `suppressions`
+  hook fails on any difference (docs/suppressions.md).
 - CI tools are installed from `.github/requirements/*.txt` with `--require-hashes`. Regenerate one from its `.in` file
   with `uv pip compile --generate-hashes --universal --exclude-newer <date 7 days ago> --python-version 3.12 -o <tool>.txt
   <tool>.in`. Dependabot updates these files itself, through `pip-compile`, because each `.txt` has a matching `.in`.

@@ -219,10 +219,15 @@ does not [PATH].
 The shared policy is [suppressions.md](suppressions.md): one rule, a reason on the line, a stale check, and a line
 in `.suppressions` that a maintainer approves. In Python:
 
-1. **Allowed:** `# noqa: CODE  # reason` and `# type: ignore[code]  # reason`. Stale ones fail: `RUF100` [RUF100]
-   ("likely included by mistake, and should be removed") and mypy's `unused-ignore` (`--strict`).
+1. **Allowed:** `# noqa: CODE  # reason`, `# type: ignore[code]  # reason` and, where a repository runs Pyrefly,
+   `# pyrefly: ignore[code]  # reason`. A line may carry several, each with its own reason;
+   `# type: ignore` starts the line's comment, with no `#` before it.
+   Stale ones fail: `RUF100` [RUF100] ("likely included by mistake, and should be removed"), mypy's `unused-ignore`
+   (`--strict`) and Pyrefly's `unused-ignore`, which is off until the repository sets it to `error` (the note after the
+   CI commands below).
 2. **Refused:** bare `# noqa` (also `PGH004`), several codes, any `# ruff: noqa` or `# ruff: disable`, `# type: ignore`
-   without a code (also `ignore-without-code`), `# mypy:` and `# pyright:` comments, and `@no_type_check` (a banned
+   without a code (also `ignore-without-code`), a bare `# pyrefly: ignore`, `# pyrefly: ignore-errors`, the Pyrefly
+   code `unused-ignore`, a Pyrefly `baseline`, `# mypy:` and `# pyright:` comments, and `@no_type_check` (a banned
    API).
 3. **Config ignores** (`[tool.ruff.lint.per-file-ignores]`, `[[tool.mypy.overrides]]`) only for whole categories of
    files, each with a reason (for example `tests/**`), plus the adoption list below.
@@ -319,6 +324,21 @@ uv run --locked pytest
 
 `scripts/check-suppressions.sh` is the script on [suppressions.md](suppressions.md).
 
+**Pyrefly, where a repository runs it** ([decision](decisions/2026-12-11-pyrefly-as-a-second-type-checker.md)): the
+repository adds `uv run --locked pyrefly check` after mypy and keeps its own `[tool.pyrefly]` table, which carries
+these two settings for the suppression rules (verified with Pyrefly 1.5.0, [suppressions.md](suppressions.md)):
+
+```toml
+[tool.pyrefly]
+enabled-ignores = ["pyrefly"]  # only its own comments: a mypy ignore must not hide a Pyrefly finding
+
+[tool.pyrefly.errors]
+unused-ignore = "error"  # a stale `# pyrefly: ignore` fails the check; the default severity is ignore
+```
+
+From Pyrefly 1.6.0 the repository can also set `ignore-without-code = "error"`, which refuses a bare ignore; the check
+script refuses it in every version.
+
 **Adopting in an existing repository:** existing findings go into per-file ignores (ruff) and overrides (mypy), each
 naming the rules it fails and the reason "pre-standard code"; the list only shrinks. New files get no entry.
 
@@ -341,7 +361,9 @@ Disputed, and what we chose:
   either `<package>/testing` or a separate workspace package; never `sys.path`.
 - **Which type checker.** [TC] (updated 2026-10-06): on the typing-spec conformance suite mypy scores 77.3%, pyrefly
   (1.0, May 2026) 97.9% and ty (beta) 86.5%; it calls mypy the safe default for projects that already use it. We keep
-  mypy strict as the gate (every repository already runs it) and pyright in the editor. Revisit when a second checker is worth its cost.
+  mypy strict as the gate (every repository already runs it) and pyright in the editor. A repository may also run
+  Pyrefly as a second checker, which reports implicit `Any` that mypy does not; mypy stays the gate, and Pyrefly reads
+  only its own ignore comments ([decision](decisions/2026-12-11-pyrefly-as-a-second-type-checker.md)).
 - **pathlib over os.path.** os.path is not deprecated, and porting needs care because pathlib normalises paths
   [PATH]. We choose pathlib for one way of doing it, with exceptions in config.
 - **Classes.** [SWC] is one maintainer's talk, and no linter enforces it; the rule rests on review.
