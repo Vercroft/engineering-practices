@@ -341,7 +341,9 @@ Disputed, and what we chose:
   either `<package>/testing` or a separate workspace package; never `sys.path`.
 - **Which type checker.** [TC] (updated 2026-10-06): on the typing-spec conformance suite mypy scores 77.3%, pyrefly
   (1.0, May 2026) 97.9% and ty (beta) 86.5%; it calls mypy the safe default for projects that already use it. We keep
-  mypy strict as the gate (every repository already runs it) and pyright in the editor. Revisit when a second checker is worth its cost.
+  mypy strict as the gate (every repository already runs it) and pyright in the editor. A repository may also run
+  Pyrefly as a second checker, which reports implicit `Any` that mypy does not; mypy stays the gate, and Pyrefly reads
+  only its own ignore comments ([decision](decisions/2026-12-11-pyrefly-as-a-second-type-checker.md)).
 - **pathlib over os.path.** os.path is not deprecated, and porting needs care because pathlib normalises paths
   [PATH]. We choose pathlib for one way of doing it, with exceptions in config.
 - **Classes.** [SWC] is one maintainer's talk, and no linter enforces it; the rule rests on review.
