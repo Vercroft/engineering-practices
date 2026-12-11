@@ -158,6 +158,14 @@ class Suppressions(unittest.TestCase):
         self.assertRefused(line(part(NOQA), part(TYPE_IGNORE, OTHER)))
         self.assertRefused(line(part(PYREFLY), part(TYPE_IGNORE, OTHER)))
 
+    def test_a_type_ignore_after_a_remark_is_refused_because_mypy_does_not_read_it_there(self) -> None:
+        # The comment starts with the remark, so mypy never reads the type: ignore and would never report it dead.
+        self.assertRefused(line(f"{H} see the note above", part(TYPE_IGNORE, OTHER)))
+        self.assertRefused(f"{H} see the note above  {part(TYPE_IGNORE, OTHER)}\nx = f()\n")
+
+    def test_a_type_ignore_that_starts_the_comment_passes_when_listed(self) -> None:
+        self.assertPasses(f"{part(TYPE_IGNORE)}\nx = f()\n", [f"a.py: {part(TYPE_IGNORE)}"])
+
 
 class ScriptCopy(unittest.TestCase):
     def test_the_script_is_the_copy_in_the_policy_page(self) -> None:

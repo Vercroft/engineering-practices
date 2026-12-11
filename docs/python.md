@@ -220,7 +220,8 @@ The shared policy is [suppressions.md](suppressions.md): one rule, a reason on t
 in `.suppressions` that a maintainer approves. In Python:
 
 1. **Allowed:** `# noqa: CODE  # reason`, `# type: ignore[code]  # reason` and, where a repository runs Pyrefly,
-   `# pyrefly: ignore[code]  # reason`. A line may carry several, `# type: ignore` first, each with its own reason.
+   `# pyrefly: ignore[code]  # reason`. A line may carry several, each with its own reason;
+   `# type: ignore` starts the line's comment, with no `#` before it.
    Stale ones fail: `RUF100` [RUF100] ("likely included by mistake, and should be removed"), mypy's `unused-ignore`
    (`--strict`) and Pyrefly's `unused-ignore`, which is off until the repository sets it to `error` (the note after the
    CI commands below).

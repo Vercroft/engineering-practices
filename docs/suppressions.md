@@ -51,7 +51,7 @@ A suppression in code is allowed only when all four hold:
 
 1. **It names exactly one rule.** No blanket, file-level or range form. A line may carry several suppressions
    (mypy and ruff, or mypy and Pyrefly): each is a part with its own rule and its own reason, and `# type: ignore[code]`
-   comes first, because mypy reads it only at the start of a comment.
+   starts the line's comment, with no `#` before it, because mypy reads it only at the start of a comment.
 2. **It gives the reason on the same line**: why the rule does not apply here, not what the rule says, in at least 10
    characters [THAI].
 3. **It fails when it goes stale**, so a suppression cannot outlive its cause. zizmor has no such check (table):
@@ -99,8 +99,8 @@ already-baselined error is not reported" [PYR]. It is config, like `per-file-ign
 Copy to `scripts/check-suppressions.sh` and run it in CI; commit `.suppressions`, empty if there are none. It needs
 `git`, POSIX `sh` and `perl`; perl reads each Rust file whole because rustfmt splits long attributes over lines. In a
 Python file it splits a line's comment at each marker (`# noqa`, `# type: ignore`, `# pyrefly:` and the refused ones):
-each part must be one complete allowed form with its own reason, which ends at the next marker, `# type: ignore` must be
-the first part, and each part is listed as its own line.
+each part must be one complete allowed form with its own reason, which ends at the next marker, `# type: ignore` must
+start the line's comment (no `#` before it), and each part is listed as its own line.
 
 ```sh
 #!/bin/sh
@@ -162,13 +162,15 @@ for my $p (@ARGV) {
       # own reason, which stops at the next marker, and each part is listed on its own line.
       my $marker = qr/#\s*(?:noqa|ruff\s*:|type\s*:\s*ignore|mypy\s*:|pyright\s*:|pyrefly\s*:)/;
       next unless $line =~ /($marker.*)$/;
-      my @parts = map { s/\s+$//r } split /(?=$marker)/, $1;
+      my ($tail, $offset) = ($1, $-[1]);
       my @good;
-      for my $i (0 .. $#parts) {
-        my $c = $parts[$i];
-        # mypy reads `type: ignore` only at the start of the comment, so it must be the first part.
+      for my $raw (split /(?=$marker)/, $tail) {
+        (my $c = $raw) =~ s/\s+$//;
+        # mypy reads `type: ignore` only at the start of the comment: no `#` may come before it on the line.
+        my $starts_comment = substr($line, 0, $offset) !~ /#/;
+        $offset += length $raw;
         if ($c =~ /^#\s*noqa:\s*[A-Z]+[0-9]+\s+#\s+$why$/
-            || ($i == 0 && $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/)
+            || ($starts_comment && $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/)
             || $c =~ /^#\s*pyrefly:\s*ignore\[(?!unused-ignore\])[a-z0-9-]+\]\s+#\s+$why$/) {
           push @good, $c;
         } else { refuse($p, $n, $c) }

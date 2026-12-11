@@ -57,13 +57,15 @@ for my $p (@ARGV) {
       # own reason, which stops at the next marker, and each part is listed on its own line.
       my $marker = qr/#\s*(?:noqa|ruff\s*:|type\s*:\s*ignore|mypy\s*:|pyright\s*:|pyrefly\s*:)/;
       next unless $line =~ /($marker.*)$/;
-      my @parts = map { s/\s+$//r } split /(?=$marker)/, $1;
+      my ($tail, $offset) = ($1, $-[1]);
       my @good;
-      for my $i (0 .. $#parts) {
-        my $c = $parts[$i];
-        # mypy reads `type: ignore` only at the start of the comment, so it must be the first part.
+      for my $raw (split /(?=$marker)/, $tail) {
+        (my $c = $raw) =~ s/\s+$//;
+        # mypy reads `type: ignore` only at the start of the comment: no `#` may come before it on the line.
+        my $starts_comment = substr($line, 0, $offset) !~ /#/;
+        $offset += length $raw;
         if ($c =~ /^#\s*noqa:\s*[A-Z]+[0-9]+\s+#\s+$why$/
-            || ($i == 0 && $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/)
+            || ($starts_comment && $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/)
             || $c =~ /^#\s*pyrefly:\s*ignore\[(?!unused-ignore\])[a-z0-9-]+\]\s+#\s+$why$/) {
           push @good, $c;
         } else { refuse($p, $n, $c) }

@@ -39,8 +39,9 @@ suppression forms are in [suppressions.md](../suppressions.md).
 ## Consequences
 
 - A line that needs both a mypy and a Pyrefly suppression carries two, each with its own reason and its own line in
-  `.suppressions`; `# type: ignore[code]` comes first, because mypy reads it only at the start of a comment. The
-  editor shows a mypy-suppressed line as an error until it has its own Pyrefly comment, which is intended.
+  `.suppressions`; `# type: ignore[code]` starts the line's comment, with no `#` before it, because mypy reads it only
+  at the start of a comment. The editor shows a mypy-suppressed line as an error until it has its own Pyrefly comment,
+  which is intended.
 - Pyrefly's migration page ends with dropping mypy and narrowing `enabled-ignores` to `["type", "pyrefly"]`. We keep
   both checkers on purpose, so our setting is narrower than that end state.
 - Each repository pays about 0.3 s a run, one more pinned dependency to upgrade, and two config lines.
