@@ -53,11 +53,22 @@ for my $p (@ARGV) {
         print "$p: $c\n";
       } else { refuse($p, $n, $c) }
     } elsif ($p =~ /\.pyi?$/) {
-      next unless $line =~ /(#\s*(?:noqa|ruff\s*:|type\s*:\s*ignore|mypy\s*:|pyright\s*:).*)$/;
-      my $c = $1;
-      if ($c =~ /^#\s*noqa:\s*[A-Z]+[0-9]+\s+#\s+$why$/ || $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/) {
-        print "$p: $c\n";
-      } else { refuse($p, $n, $c) }
+      # A line may carry several suppressions. Split at each marker: each part is one complete form with its
+      # own reason, which stops at the next marker, and each part is listed on its own line.
+      my $marker = qr/#\s*(?:noqa|ruff\s*:|type\s*:\s*ignore|mypy\s*:|pyright\s*:|pyrefly\s*:)/;
+      next unless $line =~ /($marker.*)$/;
+      my @parts = map { s/\s+$//r } split /(?=$marker)/, $1;
+      my @good;
+      for my $i (0 .. $#parts) {
+        my $c = $parts[$i];
+        # mypy reads `type: ignore` only at the start of the comment, so it must be the first part.
+        if ($c =~ /^#\s*noqa:\s*[A-Z]+[0-9]+\s+#\s+$why$/
+            || ($i == 0 && $c =~ /^#\s*type:\s*ignore\[[a-z-]+\]\s+#\s+$why$/)
+            || $c =~ /^#\s*pyrefly:\s*ignore\[(?!unused-ignore\])[a-z0-9-]+\]\s+#\s+$why$/) {
+          push @good, $c;
+        } else { refuse($p, $n, $c) }
+      }
+      print "$p: $_\n" for @good;
     } else {
       next unless $line =~ /((?:\/\/|\/\*|<!--)\s*(?:biome-ignore|(?:eslint|oxlint)-(?:disable|enable)|prettier-ignore|\@ts-(?:ignore|nocheck|expect-error)).*)$/;
       (my $c = $1) =~ s/\s*(?:\*\/\}?|-->)\s*$//;
