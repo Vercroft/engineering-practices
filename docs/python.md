@@ -31,6 +31,14 @@ Primary:
 - [UV] [uv settings](https://docs.astral.sh/uv/reference/settings/), [PIP] [pip: secure installs](https://pip.pypa.io/en/stable/topics/secure-installs/)
 - [RUF100] [ruff: unused-noqa (RUF100)](https://docs.astral.sh/ruff/rules/unused-noqa/)
 - [PYDL] [python.org downloads](https://www.python.org/downloads/): 3.15.0 released 2026-10-09, 3.15.1 on 2026-10-21
+- [MCC] NIST SP 500-235, [Structured Testing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication500-235.pdf),
+  section 2.5, "Limiting cyclomatic complexity to 10" (read 2026-12-16)
+- [MCCABE] [mccabe](https://github.com/PyCQA/mccabe): "According to McCabe, anything that goes beyond 10 is too complex"
+  (read 2026-12-16)
+- [PYL] pylint's [design checker](https://github.com/pylint-dev/pylint/blob/main/pylint/checkers/design_analysis.py),
+  whose defaults ruff's `PLR09` rules keep (read 2026-12-16)
+- [PTW] pytest: [how to capture warnings](https://docs.pytest.org/en/stable/how-to/capture-warnings.html) and the
+  [`strict` and `filterwarnings` options](https://docs.pytest.org/en/stable/reference/reference.html) (read 2026-12-16)
 
 Practitioner evidence:
 
@@ -47,6 +55,16 @@ Practitioner evidence:
 - [TC] pydevtools handbook, [How do Python type checkers compare?](https://pydevtools.com/handbook/explanation/how-do-mypy-pyright-and-ty-compare/) (2026)
 - [FBP] zhanymkanov/fastapi-best-practices, [Project Structure](https://github.com/zhanymkanov/fastapi-best-practices#project-structure)
   (read 2026-11-13): grouping by file type "didn't scale well for our monolith with many domains and modules"
+- [PROJ] the `pyproject.toml` of [pip](https://github.com/pypa/pip/blob/main/pyproject.toml),
+  [pydantic](https://github.com/pydantic/pydantic/blob/main/pyproject.toml),
+  [FastAPI](https://github.com/fastapi/fastapi/blob/master/pyproject.toml),
+  [Flask](https://github.com/pallets/flask/blob/main/pyproject.toml) and
+  [Home Assistant](https://github.com/home-assistant/core/blob/dev/pyproject.toml) (read 2026-12-16)
+- [SPDG] Scientific Python Development Guide, [Style and static checks](https://github.com/scientific-python/cookie/blob/main/docs/guides/style.md)
+  (read 2026-12-16); [GPL] Google's [pylintrc](https://google.github.io/styleguide/pylintrc)
+- [ESL] ESLint, [complexity](https://eslint.org/docs/latest/rules/complexity) (read 2026-12-16)
+- [PLOEH] Mark Seemann, [Curb code rot with thresholds](https://blog.ploeh.dk/2020/04/13/curb-code-rot-with-thresholds/)
+  (2020-04-13)
 
 Null results: r/Python could not be read (the site refused automated requests); no 2025-2026 discuss.python.org thread on src
 layout was found; neither ruff nor mypy requires a reason on a suppression comment (see
@@ -129,7 +147,8 @@ layout was found; neither ruff nor mypy requires a reason on a suppression comme
    Absolute imports only [PEP8], [GSG] 2.2 (enforced: `ban-relative-imports = "all"`). No wildcard imports [PEP8].
 2. **Module constants at the top**, after the imports, in capitals [PEP8], annotated `Final` [TYP] so mypy refuses a
    reassignment. Constants shared by several modules live in one `constants.py` (fixed values) or `settings.py`
-   (values read from the environment or files at start-up).
+   (values read from the environment or files at start-up). A number compared in code is a named constant too
+   (enforced: `PLR2004`; tests are exempt, since a test compares with the expected value).
 3. **No mutable globals.** [GSG] 2.5: "Avoid mutable global state." Constant collections are `tuple`, `frozenset` or
    `types.MappingProxyType`; state lives in an object passed to whoever needs it. (Enforced: `global` statements by
    `PLW0603`, mutable class defaults by `RUF012`; a mutated module-level list is caught only in review.)
@@ -177,6 +196,13 @@ does not [PATH].
    so callers and test doubles need no shared base class. Use an ABC only to share implementation.
 5. No public attribute hidden behind a trivial getter and setter [GSG] 3.15; no nested function or class except to
    close over a local value [GSG] 2.6.
+6. **Functions stay small:** McCabe complexity at most 10, the limit with "significant supporting evidence" [MCC],
+   and at most 6 returns, 5 arguments and 50 statements, pylint's defaults [PYL] (enforced: `C901`, `PLR0911`,
+   `PLR0913`, `PLR0915`). A function over a limit is split, groups its arguments in a dataclass (rule 5.3), or
+   carries a suppression with its reason (rule 9). Tests are exempt from the argument limit, because pytest passes
+   fixtures as arguments. Branches and positional arguments get no limit of their own: complexity counts every
+   branch that adds a decision, and positional arguments count among all arguments
+   ([decision](decisions/2026-12-16-python-function-limits-magic-values-and-warnings.md)).
 
 ### 6. Errors and logging
 
@@ -189,6 +215,10 @@ does not [PATH].
    `NullHandler`; only the application's entry point configures logging [LOG] (enforced: `LOG`).
 4. **No `print` in library code** (enforced: `T20`). A CLI's ordinary output is `print` [LOG]; its entry module gets a
    `T201` per-file ignore with that reason.
+5. **Warnings fail the tests** (enforced: `filterwarnings = ["error"]`). pytest's `strict` covers configuration,
+   markers, parametrize IDs and xfail, not warnings, which are otherwise only "displayed in a summary at the end of
+   the test session" [PTW]. A warning that cannot be fixed yet gets an `ignore:` entry in `filterwarnings` that names
+   it, with its reason in a comment.
 
 ### 7. Concurrency
 
@@ -241,7 +271,10 @@ mypy accepts every listed error code, pytest's strict mode refuses unknown optio
 `E722`, `BLE001`, `S110`, `PTH`, `T201`, `UP` and `PLW0603` were each shown firing. Re-run the same day on CPython
 3.15.0 (uv 0.13.0): it passes. Mirrored test folders (rule 1.6) were checked on 2026-11-13 with pytest 9.2.0,
 mypy 2.4.1 and ruff 0.17.4 on CPython 3.15.2: without the test `__init__.py` files mypy stops with `Duplicate
-module named`; with them all three pass, with this block unchanged.
+module named`; with them all three pass, with this block unchanged. The function limits, `PLR2004` and
+`filterwarnings` were checked on 2026-12-16 with ruff 0.17.6, mypy 2.4.1, pytest 9.2.0 and uv 0.13.7 on CPython
+3.15.2: `C901`, `PLR0911`, `PLR0913`, `PLR0915` and `PLR2004` each fired once, none fired on a test with six fixtures
+and a literal comparison, and a `DeprecationWarning` failed its test.
 
 ```toml
 [tool.ruff]
@@ -268,6 +301,11 @@ select = [
     "S",            # security (bandit)
     "D",            # PEP 257 docstrings
     "PLW0603",      # no global statement
+    "C901",         # McCabe complexity over 10 (rule 5.6)
+    "PLR0911",      # more than 6 returns (rule 5.6)
+    "PLR0913",      # more than 5 arguments (rule 5.6)
+    "PLR0915",      # more than 50 statements (rule 5.6)
+    "PLR2004",      # unnamed value in a comparison (rule 2.2)
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -284,8 +322,9 @@ ban-relative-imports = "all"
 "typing.no_type_check".msg = "Fix the types instead."
 
 [tool.ruff.lint.per-file-ignores]
-# Every entry says why. Tests assert (S101), and their names are their documentation (D).
-"tests/**" = ["S101", "D"]
+# Every entry says why. Tests assert (S101), compare with the expected literal (PLR2004), receive
+# pytest's fixtures as arguments (PLR0913), and their names are their documentation (D).
+"tests/**" = ["S101", "D", "PLR2004", "PLR0913"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -305,6 +344,7 @@ enable_error_code = [
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib"]
 strict = true
+filterwarnings = ["error"]  # strict mode does not cover warnings (rule 6.5)
 
 [tool.uv]
 exclude-newer = "7 days"
@@ -340,7 +380,9 @@ From Pyrefly 1.6.0 the repository can also set `ignore-without-code = "error"`, 
 script refuses it in every version.
 
 **Adopting in an existing repository:** existing findings go into per-file ignores (ruff) and overrides (mypy), each
-naming the rules it fails and the reason "pre-standard code"; the list only shrinks. New files get no entry.
+naming the rules it fails and the reason "pre-standard code"; the list only shrinks. New files get no entry. The
+same holds when the block gains a rule (the function limits and `PLR2004`, 2026-12-16), and a warning the tests raise
+when `filterwarnings = ["error"]` arrives gets an `ignore:` entry naming it, with the same reason.
 
 **Known gap:** ruff's `extend` reads only a local file, so each repository holds a copy of this block. A drift check
 against this page is follow-up work.
@@ -376,3 +418,11 @@ Disputed, and what we chose:
 - **Folder per feature or per file type.** [FAPI]'s own example keeps every router in one `routers/` folder, which
   is grouping by file type; [FBP] found that grouping "didn't scale well" for a monolith with many domains. We
   group by feature (standard §3.8), starting flat.
+- **Function size limits and magic values.** McCabe's limit of 10 has "significant supporting evidence" [MCC], and
+  mccabe repeats it [MCCABE]. Against limits: ESLint says that "If you can't determine an appropriate complexity
+  limit for your code, then it's best to disable this rule" [ESL]; Home Assistant does not enforce pylint's
+  too-many-* "for the sake of readability", pip raises every limit [PROJ], [SPDG] turns the design checks and
+  `PLR2004` off, and [GPL] the whole refactoring category. [PLOEH] argues for thresholds but calls one "a
+  representation of an idea", not a hard limit. We keep the tools' defaults and treat a limit as the point where a
+  function needs a split or a written reason (rule 5.6); `PLR2004` likewise, outside tests
+  ([decision](decisions/2026-12-16-python-function-limits-magic-values-and-warnings.md)).
