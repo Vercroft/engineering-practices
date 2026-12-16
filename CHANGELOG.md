@@ -7,6 +7,12 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/python.md: the shared ruff block selects `C901`, `PLR0911`, `PLR0913` and `PLR0915` at their defaults
+  (complexity 10, 6 returns, 5 arguments, 50 statements; rule 5.6) and `PLR2004` (rule 2.2), with tests exempt from
+  `PLR2004` and `PLR0913`; the pytest block sets `filterwarnings = ["error"]` (rule 6.5). A repository adopting the
+  block lists its existing findings and warnings as pre-standard code. Decision record:
+  docs/decisions/2026-12-16-python-function-limits-magic-values-and-warnings.md. The leak patterns allow links to
+  nvlpubs.nist.gov and blog.ploeh.dk, which the page cites.
 - docs/suppressions.md: Pyrefly suppressions (`# pyrefly: ignore[code]  # reason`) are listed and checked like the
   others, a repository that runs Pyrefly reads only its own ignore comments (`enabled-ignores`) and fails a stale
   one (`unused-ignore`), and a line may carry several suppressions, each with its own reason and its own line in
