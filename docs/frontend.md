@@ -1,7 +1,8 @@
 # TypeScript and JavaScript standard
 
-The rules for TypeScript and JavaScript in every repository that adopts them, adopted by standard §3.2. Short rules, each with
-its source; where a tool does not enforce a rule, it says so (standard §4.3). Researched 2026-10-21.
+The rules for TypeScript and JavaScript, and for the pages they run in ([In the browser](#in-the-browser)), in every
+repository that adopts them, adopted by standard §3.2. Short rules, each with its source; where a tool does not enforce a
+rule, it says so (standard §4.3). Researched 2026-10-21; "In the browser" 2026-12-24, with its own sources.
 
 ## Sources (read 2026-10-21)
 
@@ -73,6 +74,55 @@ Null results: no independent benchmark of the three was found, only vendor and b
    types can break under it ([EOPT]: Radix's issue, fixed 2026-10-06, and others). If one does, the repository leaves
    the flag off with a comment beside it naming the dependency and its upstream issue, and turns it on once a fixed
    release is at least 7 days old.
+
+## In the browser
+
+For any page with movement, pictures or long lists. No tool enforces these; they are checked in review (standard §4.3).
+"Measured by us" and "seen by us" mark a rule for which we found no source; the measuring was in one browser, Chrome.
+
+1. **A click may move things; a key shows its result at once.** Test every key path (lists, menus, filters, tabs), not
+   only the arrows. With reduced motion nothing that is only decoration moves [MOT]. Never animating a key's action is a
+   designer's opinion [KEY], which we follow; one design system gives focus 0 ms [ATL]; we found no standard on it.
+2. **A key pressed during a movement ends it.** `document.getAnimations()` returns transitions and scripted movements
+   too [ANI], and `finish()` ends each one. It throws on an endless one, so cancel that instead [FIN].
+3. **A page that depends on today's date takes the new day by itself:** when its tab is shown again, and by a timer. The
+   timer alone is not enough: hidden tabs slow timers [VIS] and a frozen page stops them [LIFE]. Test with a moved clock.
+4. **Change a class on the one element that changes.** The fewer elements a change invalidates, the better [STY], and
+   `:has()` on a broad anchor is costly [HAS]. An attribute on `<html>`, or a `:has()` rule on every row, restyled a
+   whole list (measured by us, 2026-12-24).
+5. **Measure decoration before keeping it,** at a realistic amount of data and with a slowed processor [CPU]: the work of
+   each click and key, not only the frames of a scroll. Rendering work grows with the page's size [INP].
+6. **Blur a still background once, in a picture.** Blur is slow to paint [PNT] and `backdrop-filter` "may harm
+   performance" [BDF], so keep it for what has something moving behind it. With blurred pictures, scrolling kept 60
+   frames a second on a processor slowed four times (measured by us, 2026-12-24).
+7. **Words over a picture: score the contrast at the picture's hardest pixel,** not at one place: the lightest for light
+   words, the darkest for dark ones [F83]. It is at least 4.5:1 there, 3:1 for large text [CON].
+8. **A row that would travel far fades in at its new place instead,** or its words cross other words (seen by us,
+   2026-12-24).
+9. **Look at a picture of the page after every visual change,** in both schemes, wide and narrow. Tests can pass on a
+   broken page, and a strange number is a fault until the picture shows otherwise (seen by us, 2026-12-24).
+10. **Made-up data follows the rules of the real data,** or it shows faults that do not exist and hides those that do
+    (seen by us, 2026-12-24).
+11. **Remove the metadata of a picture or drawing before committing it.** It can add "tens of kilobytes for every image"
+    [ENC], and can say more than you want, such as where a photo was taken.
+
+Sources (read 2026-12-24):
+
+- W3C, WCAG 2.2: [MOT] [animation from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+  (level AAA), [CON] [contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [F83]
+  [text on background images](https://www.w3.org/WAI/WCAG22/Techniques/failures/F83)
+- MDN: [ANI] [`getAnimations()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations), [FIN]
+  [`finish()`](https://developer.mozilla.org/en-US/docs/Web/API/Animation/finish), [VIS]
+  [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), [HAS]
+  [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has)
+- Chrome: [LIFE] [page lifecycle](https://developer.chrome.com/docs/web-platform/page-lifecycle-api), [CPU]
+  [slowing the processor](https://developer.chrome.com/docs/devtools/performance/reference)
+- web.dev: [STY] [style calculations](https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations),
+  [PNT] [paint](https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas), [BDF]
+  [`backdrop-filter`](https://web.dev/articles/backdrop-filter), [INP] [slow interactions](https://web.dev/articles/optimize-inp),
+  [ENC] [encoding](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer)
+- Design: [KEY] [You Don't Need Animations](https://emilkowal.ski/ui/you-dont-need-animations) (one designer's opinion),
+  [ATL] Atlassian, [applying motion](https://atlassian.design/foundations/motion/applying-motion)
 
 ## Configuration
 
