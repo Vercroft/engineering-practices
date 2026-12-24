@@ -7,6 +7,9 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/frontend.md, "In the browser": eleven rules on movement and keys, the day, style and paint work, contrast over
+  pictures, looking at the page, made-up data and picture metadata. The leak patterns allow links to web.dev,
+  developer.mozilla.org, developer.chrome.com, www.w3.org, emilkowal.ski and atlassian.design, which it cites.
 - docs/python.md: the shared ruff block selects `C901`, `PLR0911`, `PLR0913` and `PLR0915` at their defaults
   (complexity 10, 6 returns, 5 arguments, 50 statements; rule 5.6) and `PLR2004` (rule 2.2), with tests exempt from
   `PLR2004` and `PLR0913`; the pytest block sets `filterwarnings = ["error"]` (rule 6.5). A repository adopting the
