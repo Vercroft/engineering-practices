@@ -13,8 +13,9 @@ with AI tools, faults in who may see and do what were the largest group, 36% of 
 ## Decision
 
 We will review an application by the parts it has, with [security-review.md](../security-review.md), before it goes live
-and when one of those parts changes (§7.9). Each row says what must hold and how to try it, and names its requirement in
-OWASP's [ASVS 5.0.0](https://github.com/OWASP/ASVS). One check is always asked for: a second account that is refused.
+and when one of those parts changes (§7.9). Each row says what must hold and how to try it and, where there is one,
+names its requirement in OWASP's [ASVS 5.0.0](https://github.com/OWASP/ASVS). One check is always asked for: a second
+account that is refused.
 
 - **For it:** ASVS has 345 requirements. A small team reads the rows that fit and does them.
 - **Against it:** a shorter list can miss something. The numbers lead to the full text, and an application with a high
