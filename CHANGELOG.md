@@ -7,6 +7,12 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §7.9, every request for a record is checked on the server, and a test with a second account proves it.
+  docs/security-review.md says how to review an application by the parts it has, each row with a way to try it and, where
+  there is one, its number in OWASP's ASVS 5.0.0. Decision record:
+  docs/decisions/2026-12-26-security-review-by-the-parts-an-application-has.md.
+  The leak patterns allow links to cheatsheetseries.owasp.org, csrc.nist.gov, genai.owasp.org and www.rfc-editor.org,
+  which the page cites.
 - §4.8, a check that can really fail; §4.9, each check runs once: the author runs the whole suite once and CI once, and a
   failed check runs again only after its cause is removed; §5.4, a reviewer reads every changed line and tries only the
   changed part, by its risk. docs/code-review.md says how, for one person, a team, an open source project and a repository
