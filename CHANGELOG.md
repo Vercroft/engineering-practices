@@ -13,6 +13,9 @@ All notable changes to this repository are listed here, newest first, in the for
   without CI. Decision record: docs/decisions/2026-12-26-each-check-runs-once.md. The leak patterns allow links to
   abseil.io, blog.gradle.org, datafusion.apache.org, martinfowler.com, news.ycombinator.com and www.cs.purdue.edu, which
   the page cites.
+- docs/frontend.md, "In the browser": two more rules, on nested corners, with the maths and worked examples, and on how
+  long a switch moves. The leak patterns allow links to developer.apple.com, www.nngroup.com and hype4.academy, which it
+  cites.
 - docs/frontend.md, "In the browser": four more rules, on error boundaries, calls to the history that throw, skip links and
   the states of the data. The leak patterns allow links to react.dev, which it cites.
 - docs/frontend.md, "In the browser": eleven rules on movement and keys, the day, style and paint work, contrast over

@@ -82,7 +82,7 @@ description = "reviewed public hosts cited by docs/python.md"
 regexes = ['''(?i)^(?:blog\.ploeh\.dk|nvlpubs\.nist\.gov)$''']
 [[rules.allowlists]]
 description = "reviewed public hosts cited by docs/frontend.md"
-regexes = ['''(?i)^(?:atlassian\.design|developer\.chrome\.com|developer\.mozilla\.org|emilkowal\.ski|react\.dev|web\.dev|www\.w3\.org)$''']
+regexes = ['''(?i)^(?:atlassian\.design|developer\.apple\.com|developer\.chrome\.com|developer\.mozilla\.org|emilkowal\.ski|hype4\.academy|react\.dev|web\.dev|www\.nngroup\.com|www\.w3\.org)$''']
 [[rules.allowlists]]
 description = "reviewed public hosts cited by docs/code-review.md"
 regexes = ['''(?i)^(?:abseil\.io|blog\.gradle\.org|datafusion\.apache\.org|martinfowler\.com|news\.ycombinator\.com|www\.cs\.purdue\.edu)$''']

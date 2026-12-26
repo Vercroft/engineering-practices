@@ -27,7 +27,7 @@ flowchart LR
 |---|---|
 | [STANDARD.md](STANDARD.md) | The rules, numbered; a number never changes |
 | [docs/python.md](docs/python.md) | Python: layout, typing, errors, dependencies, one ruff, mypy, pytest and uv block |
-| [docs/frontend.md](docs/frontend.md) | TypeScript and JavaScript: Biome by default, strict `tsc`, pnpm settings; in the browser: movement, speed, contrast, history, states of the data |
+| [docs/frontend.md](docs/frontend.md) | TypeScript and JavaScript: Biome by default, strict `tsc`, pnpm settings; in the browser: movement, speed, contrast, corners, history, states of the data |
 | [docs/rust.md](docs/rust.md) | Rust: workspace, toolchain, lints, cargo-deny, nextest |
 | [docs/go.md](docs/go.md) | Go: when a part moves to Go, layout, toolchain pin, scratch images, errors, timeouts, contracts, one golangci-lint config, govulncheck |
 | [docs/suppressions.md](docs/suppressions.md) | When a lint suppression is allowed, and how it is listed and checked |
