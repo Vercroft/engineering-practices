@@ -78,7 +78,8 @@ Null results: no independent benchmark of the three was found, only vendor and b
 
 ## In the browser
 
-For any page with movement, pictures, long lists or data that loads. No tool enforces these; they are checked in review (standard §4.3).
+For any page with movement, pictures, nested boxes, long lists or data that loads. No tool enforces these; they are
+checked in review (standard §4.3).
 "Measured by us", "seen by us" and "our own" mark a rule, or the part of one, for which we found no source; the measuring was in one browser, Chrome.
 
 1. **A click may move things; a key shows its result at once.** Test every key path (lists, menus, filters, tabs), not
@@ -114,20 +115,65 @@ For any page with movement, pictures, long lists or data that loads. No tool enf
     Where the app keeps its state in the history, move the focus in code and add no entry (our own).
 15. **Design and test every state of the data:** empty, loading, failed and shown [STA]. When the view changes without a
     new page, the title changes with it [TTL].
+16. **Nested corners follow the outer one.** R is the outer radius, d the outer box's border plus the gap, and own the
+    radius the inner box has when it stands alone. The inner radius is R - d [RAD], [MIN]; when that gets too small,
+    half of R, but the half is never rounder than own. From a distance of 2 R the box has its own radius; in between, by
+    eye. A pill or a circle keeps its shape. In CSS, with a unit on every part, zero included:
+    `border-radius: max(var(--radius) - var(--border) - var(--gap), min(var(--radius) / 2, var(--own)));`
+    Measure also the mark behind a chosen row, menus and lists that open, wide and narrow (seen by us, 2026-12-26).
+    The sum is geometry; the half, own as its limit and the 2 R are our own choice. Apple lets you give a minimum and
+    names no value [MIN]; others use 0 [RAD] or a few pixels [NST]. Reasons and examples:
+    [the maths](#nested-corners-the-maths).
+17. **A switch, a toggle button and a change of the whole page's colours move for 200 to 300 ms.** That is how long the
+    movement lasts. The time from the press to the last frame is longer, and is measured by itself. The new state counts
+    at once: the person's choice is saved at the press, not when the movement starts or ends, and the movement never
+    delays the action. A press during the movement must not be lost: while `document.startViewTransition()` runs, Chrome
+    gives every press to the `<html>` element, also with `pointer-events: none` on `::view-transition` (seen by us,
+    2026-12-26), so end the transition at that press [SKT] and pass the press on. After a key, or with reduced motion,
+    the change shows at once (rule 1). Nielsen Norman Group gives 200 to 300 ms for large changes of the screen and
+    about 100 ms for simple feedback such as a toggle [DUR]; the longer time for a toggle is our own choice.
 
-Sources (read 2026-12-24; [ERR], [PSH], [RPL], [SKP], [STA] and [TTL] 2026-12-26):
+### Nested corners: the maths
+
+R, d and own are those of rule 16; b is the outer box's border, g the gap from the inside of it, r the inner radius.
+
+- **Why the sum:** the outer curve's centre lies R from the edge, the inner one's d + r. They are the same point [CRN]
+  only when r = R - d. With the half the centre moves: R 24 and d 18 give 12, and a centre at 30, not 24.
+- **Why own is a limit:** a checkbox of 20 px in a card of 24 would otherwise get 12 and look like a radio button. It
+  limits only the half: the sum may be rounder than own, as in the fifth example.
+- **Two different gaps:** side and top each have their own radius, with a slash: before it the horizontal one, after it
+  the vertical one [RAD]. CSS has no keyword for nested corners yet; one is proposed, and it too would need two radii
+  for two gaps [NKW].
+- **Pills:** a pill of height h has the radius h / 2 [CAP], and the bar around it h / 2 + b + g.
+- **Far away:** the CSS line does not know the 2 R. From there, give the box its own radius directly.
+
+| R | b, gap | own | r |
+|---|---|---|---|
+| 12 | 0, 4 | 12 | 8 |
+| 12 | 1, 4 | 12 | 7 |
+| 24 | 0, 10 | 14 | 14 |
+| 24 | 0, 18 | 12 | 12 (the half) |
+| 24 | 0, 18 | 4 | 6 |
+| 24 | 0, side 18 and top 10 | 16 | 12 / 14 |
+| 29 | 1, 7 | 21 | 21 (a pill 42 high in a bar 58 high) |
+
+Sources of this section (read 2026-12-24; [CAP], [CRN], [DUR], [ERR], [MIN], [NKW], [NST], [PSH], [RAD], [RPL], [SKP],
+[SKT], [STA] and [TTL] 2026-12-26):
 
 - W3C, WCAG 2.2: [MOT] [animation from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
   (level AAA), [CON] [contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [F83]
   [text on background images](https://www.w3.org/WAI/WCAG22/Techniques/failures/F83), [SKP]
   [skip links](https://www.w3.org/WAI/WCAG22/Techniques/general/G1), [TTL]
   [page titles](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html)
+- W3C, CSS: [RAD] [borders and corners](https://www.w3.org/TR/css-backgrounds-3/), [NKW]
+  [a value for nested corners](https://github.com/w3c/csswg-drafts/issues/7707) (a proposal, still open)
 - MDN: [ANI] [`getAnimations()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations), [FIN]
   [`finish()`](https://developer.mozilla.org/en-US/docs/Web/API/Animation/finish), [VIS]
   [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), [HAS]
   [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has), [PSH]
   [`pushState()`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState), [RPL]
-  [`replaceState()`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState)
+  [`replaceState()`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState), [SKT]
+  [`skipTransition()`](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/skipTransition)
 - React: [ERR] [error boundaries](https://react.dev/reference/react/Component), [STA]
   [visual states](https://react.dev/learn/reacting-to-input-with-state)
 - Chrome: [LIFE] [page lifecycle](https://developer.chrome.com/docs/web-platform/page-lifecycle-api), [CPU]
@@ -137,7 +183,12 @@ Sources (read 2026-12-24; [ERR], [PSH], [RPL], [SKP], [STA] and [TTL] 2026-12-26
   [`backdrop-filter`](https://web.dev/articles/backdrop-filter), [INP] [slow interactions](https://web.dev/articles/optimize-inp),
   [ENC] [encoding](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer)
 - Design: [KEY] [You Don't Need Animations](https://emilkowal.ski/ui/you-dont-need-animations) (one designer's opinion),
-  [ATL] Atlassian, [applying motion](https://atlassian.design/foundations/motion/applying-motion)
+  [ATL] Atlassian, [applying motion](https://atlassian.design/foundations/motion/applying-motion), [DUR] Nielsen Norman
+  Group, [animation duration](https://www.nngroup.com/articles/animation-duration/), [NST]
+  [radius nesting](https://hype4.academy/articles/design/your-radius-nesting-guide) (one designer's opinion)
+- Apple: [CRN] [`ConcentricRectangle`](https://developer.apple.com/documentation/swiftui/concentricrectangle), [MIN]
+  [`concentric(minimum:)`](https://developer.apple.com/documentation/swiftui/edge/corner/style/concentric%28minimum:%29),
+  [CAP] [the design system](https://developer.apple.com/videos/play/wwdc2025/356/) (a talk)
 
 ## Configuration
 
