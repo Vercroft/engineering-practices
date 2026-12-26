@@ -98,7 +98,7 @@ A fault is seen only if the test reaches it, it changes something, and the test 
 - **Start from values that are not the default.** To test "clear the search", first search for something (our own rule,
   from [RIPR]).
 - **Compare what a person relies on:** the total on the receipt, not whether two lists are the same object in memory.
-  "You should care only what the result is" [STATE].
+  In Google's words, "usually you should care only what the result is" [STATE].
 - **Check a value at rest.** If something else also sets the value, wait until nothing changes it any more (our own
   rule). Wait for the condition, never for a fixed time [WAIT].
 
