@@ -65,6 +65,10 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Changed
 
+- §6.14: the size of a pull request is an aim that it states, and never stops the work: about 2000 lines to review in a
+  repository with up to five contributors, about 1000 in a larger one (this standard's own decisions). Small related
+  changes go together; a refactor, a change to secrets or security guards and a change to deployment each stay alone.
+  Decision record: docs/decisions/2026-12-26-pull-request-size-is-an-aim.md.
 - §7B.1 and docs/dependabot.md: one Dependabot version-update pull request a month per repository, through one
   monthly multi-ecosystem group with majors inside unless an ignore rule holds them; the cooldown stays on each entry;
   security updates are no longer grouped and each opens at once; the template and this repository's own
