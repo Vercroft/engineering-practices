@@ -86,6 +86,9 @@ regexes = ['''(?i)^(?:atlassian\.design|developer\.apple\.com|developer\.chrome\
 [[rules.allowlists]]
 description = "reviewed public hosts cited by docs/code-review.md"
 regexes = ['''(?i)^(?:abseil\.io|blog\.gradle\.org|datafusion\.apache\.org|martinfowler\.com|news\.ycombinator\.com|www\.cs\.purdue\.edu)$''']
+[[rules.allowlists]]
+description = "reviewed public hosts cited by docs/security-review.md"
+regexes = ['''(?i)^(?:cheatsheetseries\.owasp\.org|csrc\.nist\.gov|genai\.owasp\.org|www\.rfc-editor\.org)$''']
 
 # GitHub App installation tokens in the stateless ghs_APPID_JWT form (https://github.blog/changelog/2026-10-02-stateless-github-app-installation-tokens-rolled-out/), which the default github-app-token rule misses.
 [[rules]]

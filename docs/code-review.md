@@ -60,6 +60,8 @@ Google's guide says only that trying a change matters most "when it has a user-f
 | What a person sees | The same | Also use the changed part yourself, as that person would |
 | Privacy, security, money, data that can be lost | The same, and the code that calls it | Also more faults, and broken input: empty, too long, twice, late, without permission |
 
+For the last row, [security-review.md](security-review.md) says what to try for each part that an application can have.
+
 ## How to plant a fault
 
 1. Start with everything committed, so that the fault is easy to undo.

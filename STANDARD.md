@@ -111,6 +111,7 @@ unrelated work, and merged as §6.3 says.
 6. Reserved.
 7. Treat rate-limit counters, client addresses and forwarded headers as security-critical: trust a forwarded address only from a known proxy.
 8. Reserved.
+9. **Who may see a record is checked on the server, and proved with a second account (decision, 2026-12-26).** Every request for a record, to read, change or delete it, is checked on the server against the signed-in person, and a test with a second account proves the refusal. An application that holds people's data, takes payments or opens addresses from outside is reviewed with [docs/security-review.md](docs/security-review.md) before it goes live, and again when one of those parts changes.
 
 ## 7A. Personal data (public repositories and everything published)
 
