@@ -2,7 +2,8 @@
 
 The rules for TypeScript and JavaScript, and for the pages they run in ([In the browser](#in-the-browser)), in every
 repository that adopts them, adopted by standard §3.2. Short rules, each with its source; where a tool does not enforce a
-rule, it says so (standard §4.3). Researched 2026-10-21; "In the browser" 2026-12-24, with its own sources.
+rule, it says so (standard §4.3). Researched 2026-10-21; "In the browser" 2026-12-24 and
+2026-12-26, with its own sources.
 
 ## Sources (read 2026-10-21)
 
@@ -77,8 +78,8 @@ Null results: no independent benchmark of the three was found, only vendor and b
 
 ## In the browser
 
-For any page with movement, pictures or long lists. No tool enforces these; they are checked in review (standard §4.3).
-"Measured by us" and "seen by us" mark a rule for which we found no source; the measuring was in one browser, Chrome.
+For any page with movement, pictures, long lists or data that loads. No tool enforces these; they are checked in review (standard §4.3).
+"Measured by us", "seen by us" and "our own" mark a rule, or the part of one, for which we found no source; the measuring was in one browser, Chrome.
 
 1. **A click may move things; a key shows its result at once.** Test every key path (lists, menus, filters, tabs), not
    only the arrows. With reduced motion nothing that is only decoration moves [MOT]. Never animating a key's action is a
@@ -105,16 +106,30 @@ For any page with movement, pictures or long lists. No tool enforces these; they
     (seen by us, 2026-12-24).
 11. **Remove the metadata of a picture or drawing before committing it.** It can add "tens of kilobytes for every image"
     [ENC], and can say more than you want, such as where a photo was taken.
+12. **In React, an error boundary stands above what can fail.** It does not catch its own errors, nor those of event
+    handlers or of most asynchronous code [ERR].
+13. **`history.pushState()` and `replaceState()` can throw,** for example when called too often [PSH], [RPL]. The page
+    still shows its data and the person's choice (our own).
+14. **A skip link moves the focus to the main content** [SKP]. An ordinary `#main` link also makes a history entry [PSH].
+    Where the app keeps its state in the history, move the focus in code and add no entry (our own).
+15. **Design and test every state of the data:** empty, loading, failed and shown [STA]. When the view changes without a
+    new page, the title changes with it [TTL].
 
-Sources (read 2026-12-24):
+Sources (read 2026-12-24; [ERR], [PSH], [RPL], [SKP], [STA] and [TTL] 2026-12-26):
 
 - W3C, WCAG 2.2: [MOT] [animation from interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
   (level AAA), [CON] [contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [F83]
-  [text on background images](https://www.w3.org/WAI/WCAG22/Techniques/failures/F83)
+  [text on background images](https://www.w3.org/WAI/WCAG22/Techniques/failures/F83), [SKP]
+  [skip links](https://www.w3.org/WAI/WCAG22/Techniques/general/G1), [TTL]
+  [page titles](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html)
 - MDN: [ANI] [`getAnimations()`](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations), [FIN]
   [`finish()`](https://developer.mozilla.org/en-US/docs/Web/API/Animation/finish), [VIS]
   [page visibility](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), [HAS]
-  [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has)
+  [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has), [PSH]
+  [`pushState()`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState), [RPL]
+  [`replaceState()`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState)
+- React: [ERR] [error boundaries](https://react.dev/reference/react/Component), [STA]
+  [visual states](https://react.dev/learn/reacting-to-input-with-state)
 - Chrome: [LIFE] [page lifecycle](https://developer.chrome.com/docs/web-platform/page-lifecycle-api), [CPU]
   [slowing the processor](https://developer.chrome.com/docs/devtools/performance/reference)
 - web.dev: [STY] [style calculations](https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations),

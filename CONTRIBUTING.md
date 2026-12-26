@@ -1,7 +1,7 @@
 # Contributing to Engineering Practices
 
-This repository holds the written rules in `STANDARD.md` and a guide per language or tool in `docs/`. The rules every
-repository follows are in [STANDARD.md](STANDARD.md); this file adds only what is specific here.
+This repository holds the written rules in `STANDARD.md` and a guide per language, tool or practice in `docs/`. The
+rules every repository follows are in [STANDARD.md](STANDARD.md); this file adds only what is specific here.
 
 ## Commands
 
@@ -22,7 +22,7 @@ the last column.
 | Path | Holds |
 |---|---|
 | `STANDARD.md` | The numbered rules |
-| `docs/` | One guide per language or tool; `docs/decisions/` holds why a rule exists |
+| `docs/` | One guide per language, tool or practice; `docs/decisions/` holds why a rule exists |
 | `.github/` | CI, link, CodeQL and Scorecard workflows; the Dependabot file |
 | `.github/requirements/` | Hash-pinned CI tools (pre-commit, reuse, zizmor) |
 | `tests/` | The gate test and the suppression script's tests (standard library only): `python3 -B -m unittest discover -s tests` |

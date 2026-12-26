@@ -7,6 +7,14 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §4.8, a check that can really fail; §4.9, each check runs once: the author runs the whole suite once and CI once, and a
+  failed check runs again only after its cause is removed; §5.4, a reviewer reads every changed line and tries only the
+  changed part, by its risk. docs/code-review.md says how, for one person, a team, an open source project and a repository
+  without CI. Decision record: docs/decisions/2026-12-26-each-check-runs-once.md. The leak patterns allow links to
+  abseil.io, blog.gradle.org, datafusion.apache.org, martinfowler.com, news.ycombinator.com and www.cs.purdue.edu, which
+  the page cites.
+- docs/frontend.md, "In the browser": four more rules, on error boundaries, calls to the history that throw, skip links and
+  the states of the data. The leak patterns allow links to react.dev, which it cites.
 - docs/frontend.md, "In the browser": eleven rules on movement and keys, the day, style and paint work, contrast over
   pictures, looking at the page, made-up data and picture metadata. The leak patterns allow links to web.dev,
   developer.mozilla.org, developer.chrome.com, www.w3.org, emilkowal.ski and atlassian.design, which it cites.
@@ -59,6 +67,10 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Changed
 
+- §6.14: the size of a pull request is an aim that it states, and never stops the work: about 2000 lines to review in a
+  repository with up to five contributors, about 1000 in a larger one (this standard's own decisions). Small related
+  changes go together; a refactor, a change to secrets or security guards and a change to deployment each stay alone.
+  Decision record: docs/decisions/2026-12-26-pull-request-size-is-an-aim.md.
 - §7B.1 and docs/dependabot.md: one Dependabot version-update pull request a month per repository, through one
   monthly multi-ecosystem group with majors inside unless an ignore rule holds them; the cooldown stays on each entry;
   security updates are no longer grouped and each opens at once; the template and this repository's own

@@ -1,7 +1,7 @@
 # Size each commit and count only lines that need review
 
 Date: 2026-11-25
-Status: accepted
+Status: superseded by [2026-12-26-pull-request-size-is-an-aim.md](2026-12-26-pull-request-size-is-an-aim.md)
 
 ## Context
 

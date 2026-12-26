@@ -27,10 +27,11 @@ flowchart LR
 |---|---|
 | [STANDARD.md](STANDARD.md) | The rules, numbered; a number never changes |
 | [docs/python.md](docs/python.md) | Python: layout, typing, errors, dependencies, one ruff, mypy, pytest and uv block |
-| [docs/frontend.md](docs/frontend.md) | TypeScript and JavaScript: Biome by default, strict `tsc`, pnpm settings; in the browser: movement, speed, contrast |
+| [docs/frontend.md](docs/frontend.md) | TypeScript and JavaScript: Biome by default, strict `tsc`, pnpm settings; in the browser: movement, speed, contrast, history, states of the data |
 | [docs/rust.md](docs/rust.md) | Rust: workspace, toolchain, lints, cargo-deny, nextest |
 | [docs/go.md](docs/go.md) | Go: when a part moves to Go, layout, toolchain pin, scratch images, errors, timeouts, contracts, one golangci-lint config, govulncheck |
 | [docs/suppressions.md](docs/suppressions.md) | When a lint suppression is allowed, and how it is listed and checked |
+| [docs/code-review.md](docs/code-review.md) | Testing and reviewing a change: who runs which check, what to read and try, how to plant a fault |
 | [docs/dependabot.md](docs/dependabot.md) | Monthly grouped Dependabot, the 7-day dependency age rule, the template |
 | [docs/documentation.md](docs/documentation.md) | How a repository documents itself: templates, sources, reasons |
 | [docs/required-checks.md](docs/required-checks.md) | The one required CI check: its job and its test |
