@@ -7,6 +7,11 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §14, ten rules for changing a database that a server uses: the migration is its own step of the deploy, has limits, works
+  with old and new code, and stays once merged. docs/databases.md gives for each what goes wrong without it, how to try it
+  and an example for Alembic and Postgres. docs/python.md and docs/go.md point to it. Decision record:
+  docs/decisions/2026-12-29-database-changes-are-a-step-of-the-deploy.md. The leak patterns allow links to
+  alembic.sqlalchemy.org, atlasgo.io, squawkhq.com and vercel.com, which the page cites.
 - §7.9, every request for a record is checked on the server, and a test with a second account proves it.
   docs/security-review.md says how to review an application by the parts it has, each row with a way to try it and, where
   there is one, its number in OWASP's ASVS 5.0.0. Decision record:
