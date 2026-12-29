@@ -33,6 +33,7 @@ flowchart LR
 | [docs/suppressions.md](docs/suppressions.md) | When a lint suppression is allowed, and how it is listed and checked |
 | [docs/code-review.md](docs/code-review.md) | Testing and reviewing a change: who runs which check, what to read and try, how to plant a fault |
 | [docs/security-review.md](docs/security-review.md) | Whether an application keeps data and money safe: what must hold for each part it has, and how to try it |
+| [docs/databases.md](docs/databases.md) | Changing a database a server uses: a step of the deploy, limits and retries, rollback, traps, with Alembic and Postgres examples |
 | [docs/dependabot.md](docs/dependabot.md) | Monthly grouped Dependabot, the 7-day dependency age rule, the template |
 | [docs/documentation.md](docs/documentation.md) | How a repository documents itself: templates, sources, reasons |
 | [docs/required-checks.md](docs/required-checks.md) | The one required CI check: its job and its test |

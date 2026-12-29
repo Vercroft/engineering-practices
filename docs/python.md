@@ -107,7 +107,8 @@ layout was found; neither ruff nor mypy requires a reason on a suppression comme
    the features together [FAPI]. Tests mirror the feature folders. Once `tests/` has subfolders, it and each
    subfolder get an empty `__init__.py`: pytest's importlib mode accepts same-named test files in different folders
    [PT], but mypy maps files to modules through `__init__.py` files [MYPYMAP] and without them stops with
-   `Duplicate module named "test_router"`. The `[tool.mypy]` block (rule 10) stays unchanged.
+   `Duplicate module named "test_router"`. The `[tool.mypy]` block (rule 10) stays unchanged. How a migration in
+   `migrations/` is written and run: [databases.md](databases.md) (standard §14).
 
    ```text
    src/<package>/

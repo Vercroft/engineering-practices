@@ -256,3 +256,20 @@ unrelated work, and merged as §6.3 says.
 ## 12. Reserved
 
 ## 13. Reserved
+
+## 14. Databases
+
+These rules cover a database that a deployed server uses. Why each exists, how to try it, and examples:
+[docs/databases.md](docs/databases.md). Time limits in general: §3.7. Record:
+[docs/decisions/2026-12-29-database-changes-are-a-step-of-the-deploy.md](docs/decisions/2026-12-29-database-changes-are-a-step-of-the-deploy.md).
+
+1. **A migration runs as its own step of the deploy, before the running version is replaced (decision, 2026-12-29, as all of §14).** The server never migrates at start.
+2. A failed migration fails the deploy, and the old version keeps serving.
+3. A migration works with the old code and the new, because both run on it for a while. A drop comes one release after the last use; a rename is a new column, a copy and a later drop.
+4. Each migration has its own transaction, a short lock limit and a statement limit. A concurrent index build has its own, longer limits.
+5. Only a busy lock is tried again: a few times, with pauses and a total limit. Any other error stops the run.
+6. A merged migration is never renamed or deleted, and a revert keeps its file. It is edited only when it never completed in production, by a reviewed exception that names the exact new content; CI refuses anything else.
+7. A rollback is tried with a database that is newer than the code: the older version must start.
+8. A server whose database is behind its code stops with a message that says so. An unreachable database is another case, with another message.
+9. Only one migration run at a time, also after a cancelled deploy.
+10. A check in CI reads the SQL of every new migration for long locks, rewrites and changes that break running code. An exception has a written reason.
