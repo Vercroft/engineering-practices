@@ -26,6 +26,7 @@ flowchart LR
 | Page | Covers |
 |---|---|
 | [STANDARD.md](STANDARD.md) | The rules, numbered; a number never changes |
+| [docs/new-repository.md](docs/new-repository.md) | Starting a repository: which kind it is, and the steps to its first merged pull request |
 | [docs/python.md](docs/python.md) | Python: layout, typing, errors, dependencies, one ruff, mypy, pytest and uv block |
 | [docs/frontend.md](docs/frontend.md) | TypeScript and JavaScript: Biome by default, strict `tsc`, pnpm settings; in the browser: movement, speed, contrast, corners, history, states of the data |
 | [docs/rust.md](docs/rust.md) | Rust: workspace, toolchain, lints, cargo-deny, nextest |
@@ -36,15 +37,19 @@ flowchart LR
 | [docs/databases.md](docs/databases.md) | Changing a database a server uses: a step of the deploy, limits and retries, rollback, traps, with Alembic and Postgres examples |
 | [docs/dependabot.md](docs/dependabot.md) | Monthly grouped Dependabot, the 7-day dependency age rule, the template |
 | [docs/documentation.md](docs/documentation.md) | How a repository documents itself: templates, sources, reasons |
-| [docs/required-checks.md](docs/required-checks.md) | The one required CI check: its job and its test |
+| [docs/required-checks.md](docs/required-checks.md) | CI: where a check lives, the one required check, a repository without CI, and a small CI for a private repository where every job bills |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [docs/decisions/](docs/decisions/) | One dated record per decision that moved into this repository |
 | [.github/](.github/) | The workflows that check this repository: licences, leaks, workflow audit, links, CodeQL, Scorecard |
 
 ## Adopting it
 
+A new repository starts at [docs/new-repository.md](docs/new-repository.md): it asks which kind yours is, public or
+private, and gives the CI and the steps for it. For one that exists already:
+
 1. Link your repository's `CONTRIBUTING.md` to the rules it follows and add only what is specific to it.
 2. Copy the configuration blocks from the page for your language, and the Dependabot template.
+3. A rule that is newer than your repository reaches it with the next change to that part (§1.9).
 
 ## Quick start
 

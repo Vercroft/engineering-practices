@@ -108,7 +108,7 @@ was found; Cargo has no stable release-age setting, and the go command has none
    such a group opened one pull request per alert anyway [DC16319]; a security fix is rare, so each comes alone. They skip the cooldown ("The
    `cooldown` option is only available for *version* updates, not *security* updates", read 2026-10-21) and the PR limit
    (a "separate, fixed limit of 10 open pull requests") [OPT]. **A young security fix waits (decision, 2026-11-06):** the
-   `dependency-age` check keeps its pull request red until the version is 7 days old, and the daily re-run turns it
+   `dependency-age` check keeps its pull request red until the version is 7 days old, and a re-run (rule 6) turns it
    green. Only an emergency (standard §7B.14; an actively exploited vulnerability, for example one listed in [KEV]) uses an exception, made in a separate pull request that is merged first
    (rule 10 forbids pushing to the Dependabot branch).
 3. **Dependabot opens the PR; it never merges.** Check CI on the exact head and request a maintainer's review
@@ -136,7 +136,7 @@ was found; Cargo has no stable release-age setting, and the go command has none
    - Security fixes for Docker, Docker Compose and Bun: [ECO] lists no security updates for them.
 6. **Keep pnpm's own age check strict.** With `minimumReleaseAge` set, pnpm fails rather than install a too-new
    transitive version, so a Dependabot PR can fail CI until that version is 7 days old [CM]. That is the check working:
-   the daily re-run (below) turns it green once the version is old enough. Do not switch to `minimumReleaseAgeStrict: false`, which lets pnpm write
+   the daily re-run (below), or one by hand where every job bills, turns it green once the version is old enough. Do not switch to `minimumReleaseAgeStrict: false`, which lets pnpm write
    exclusions for too-new versions itself [P11068], [PNPM].
 7. **Cost:** Dependabot's jobs on standard GitHub-hosted runners do not count toward Actions minutes [ACT]. The PR's
    own CI runs where the repository's CI always runs. Dependabot on self-hosted runners "will not run on public
@@ -235,7 +235,8 @@ Each in a scratch folder outside every repository, with pnpm 11.27.1 and uv 0.13
 ## The dependency-age workflow
 
 Standard §7B.13 says what it enforces. A repository builds the workflow and the daily re-run when it adopts the rule;
-this section is the design they follow.
+this section is the design they follow. A private repository where every job bills differs in two points: `paths`, and a
+re-run by hand ([required-checks.md](required-checks.md#a-private-repository-where-every-job-bills)).
 
 | Pin | Enforced by | Notes |
 |---|---|---|
@@ -272,7 +273,7 @@ this section is the design they follow.
     freshness, not malice. A reproducible-build image (1970) fails and needs an exception. `FROM ${VARIABLE}` is not
     resolved, and an image named by tag only in a compose or JSON file is not read (only digest pins are, there).
   - A monthly refresh of a tag that is rebuilt daily can be under 7 days old; its pull request stays red until it ages,
-    and the daily re-run turns it green.
+    and the re-run turns it green.
   - Rules 4 and 13 stay as by-hand checks until a repository adopts the workflow.
 - **Checked during a repository's adoption:** that a re-run of a Dependabot-triggered run keeps its read-only
   token and Dependabot secrets (not verified here); and that the runner has Docker with buildx and reaches the

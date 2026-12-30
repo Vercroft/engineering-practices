@@ -7,6 +7,12 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/new-repository.md: which kind a new repository is, and the steps to its first merged pull request. §1.9: a new rule
+  reaches an existing repository with its next change to that part.
+- docs/required-checks.md, "A private repository where every job bills": few jobs, on pull requests only, with an example
+  workflow. §4.6, §7B.13, §7C.6 and §11.8 name it, so such a repository needs no exception. Decision record:
+  docs/decisions/2026-12-30-small-ci-for-a-private-repository.md.
+- §6.8, commit messages are checked by one script before a commit leaves the machine and again in CI.
 - §14, ten rules for changing a database that a server uses: the migration is its own step of the deploy, has limits, works
   with old and new code, and stays once merged. docs/databases.md gives for each what goes wrong without it, how to try it
   and an example for Alembic and Postgres. docs/python.md and docs/go.md point to it. Decision record:
@@ -81,6 +87,8 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Changed
 
+- §4.9: a run on the default branch after a merge is a repeat, unless branches are merged while they are behind it or that
+  run deploys; where minutes are free it may stay. §7C.5 asks for rulesets where GitHub offers them for the plan.
 - §6.14: the size of a pull request is an aim that it states, and never stops the work: about 2000 lines to review in a
   repository with up to five contributors, about 1000 in a larger one (this standard's own decisions). Small related
   changes go together; a refactor, a change to secrets or security guards and a change to deployment each stay alone.

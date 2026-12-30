@@ -39,11 +39,18 @@ The job and its test behind standard §4.6. Read 2026-11-18.
 - [TW] Thoughtworks, [Pre-commit: Don’t git hooked!](https://www.thoughtworks.com/en-au/insights/blog/pre-commit-don-t-git-hooked)
   (read 2026-11-25), practitioner: "when developers feel impeded, they will find a workaround"; "you could just
   bypass the hooks altogether with --no-verify".
+- Read 2026-12-30, all GitHub Docs: [PATHS] [`paths`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore);
+  [EVENTS] [`pull_request`](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request);
+  [RULES] [about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets);
+  [UPDATE] [suggestions to update a branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-suggestions-to-update-pull-request-branches);
+  [RERUN] [re-running workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs);
+  [BADGE] [status badges](https://docs.github.com/en/actions/how-tos/monitor-workflows/add-a-status-badge).
 
 ## Where a check lives
 
 Each CI job costs at least a minute on a private repository [BILL] and one more entry in the gate's `needs`, so small
-checks share one job.
+checks share one job. Where every job bills, even fewer jobs are right:
+[A private repository where every job bills](#a-private-repository-where-every-job-bills).
 
 | The check | Lives in | Example |
 |---|---|---|
@@ -240,4 +247,136 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push]
+```
+
+## A private repository where every job bills
+
+Standard §4.6, read 2026-12-30. This part is for a private repository on GitHub's runners. "GitHub rounds the minutes
+and partial minutes each job uses up to the nearest whole minute" [BILL], so the number of jobs decides the cost: a
+check of five seconds in a job of its own bills a minute. Why, and what it costs:
+[the decision](decisions/2026-12-30-small-ci-for-a-private-repository.md).
+
+**Jobs**
+
+- **As few jobs as bill the least.** Small checks are steps of one job. A second job only when the sum of the rounded
+  minutes does not grow, or when it needs other tools.
+- **Work it out:** add up the seconds, round each job up, compare. The checks take 80 seconds and the tests 90, and 20
+  of each are the same setup. Two jobs bill 2 + 2 = 4 minutes; one job takes 150 seconds and bills 3. At 110 and 115
+  seconds both ways bill 4, so two jobs are right: they answer sooner.
+- **No `Gate summary` where GitHub can require nothing** (GitHub Free [RULES]): it would bill a minute and stop nobody.
+  Where GitHub can require checks, require the one job by its name, or both.
+- Each check is a named step with `!cancelled()` and the outcome of the setup step it needs, so one run shows every
+  problem.
+
+**When it runs**
+
+- **On pull requests only.** The run of a pull request checks out its merge into the base branch [EVENTS]. When the
+  branch is up to date, these are the files that land, and a run after the merge tests them again. That run tells
+  something new only when branches are merged while they are behind the base branch, or when it deploys. Where GitHub
+  cannot require an up-to-date branch, the maintainer's look before the merge takes care of it.
+- **A check that reads only certain files** (the package age, known vulnerabilities) gets a workflow of its own with
+  `paths`. In the one job it would run each time, and a job that starts and then skips its step still bills. Known
+  vulnerabilities also run on a schedule, because an advisory can come after the lockfile's last change.
+- **Never `paths` on a check that a ruleset requires.** A workflow skipped by its paths never reports: its checks stay
+  "Pending" and the pull request stays blocked [TRB]. At least one required job has no `paths` and always runs; the
+  maintainer looks at the others before the merge.
+- **`edited` only when a check reads the title or the text,** and then the whole run. A shorter run under the same name
+  could put a green result over a red one.
+- **The package age** stays red for a version under 7 days old. A maintainer may re-run it by hand in place of the daily
+  run (standard §7B.13), up to 30 days after its first run [RERUN]. `CONTRIBUTING.md` says so.
+
+**What moves**
+
+- The secret scan is a step with the shared scan's command (standard §7C.6), not a call of the shared workflow, which is
+  a job of its own.
+- The local links are checked by the commit hook, over every Markdown file, also when none changed: a link breaks too
+  when its target moves. A local hook with `always_run: true`, `pass_filenames: false` and `stages: [pre-commit]`, whose
+  entry is `sh -c 'git ls-files -z -- "*.md" | xargs -0 lychee --offline --no-progress'`.
+- The README has no CI badge: with no run on the default branch, a badge shows the newest run of any branch [BADGE].
+
+**Before a merge, the maintainer looks at two things:** every check is green on the newest commit, and the branch is up
+to date. Switch on "Always suggest updating pull request branches" (Settings, under "Pull Requests"): the page of the
+pull request then offers the update whenever the branch is behind its base [UPDATE].
+
+**Limits.** Where GitHub can require nothing, this look is the only gate. The link hook does not see an edit made on
+GitHub or by Dependabot. The pre-push hooks check only one branch of a push [PCSRC], and CI reads the rest.
+
+The message step runs the repository's own script (standard §6.8), the one that its `commit-msg` and `pre-push` hooks
+run too. On a pull request that Dependabot opened, it leaves out the title and the text, and checks the commits like all
+others.
+
+```yaml
+name: CI
+
+on:
+  pull_request:
+    # "edited", because a check reads the title and the text.
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        with:
+          # The secret scan reads the full history, the message check every commit of the pull request.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: python
+        with:
+          python-version: "3.14.10"
+      - name: Install gitleaks, by version and checksum
+        id: gitleaks
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --proto '=https' -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Install the hash-pinned tools
+        id: tools
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: \
+            -r .github/requirements/pre-commit.txt -r .github/requirements/zizmor.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: No secret in the full history
+        if: ${{ !cancelled() && steps.gitleaks.outcome == 'success' }}
+        run: gitleaks git --config .gitleaks.toml --redact --verbose --no-banner .
+      # gitleaks' hook scans staged changes, and CI has none.
+      - name: Run every hook
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          SKIP: gitleaks
+        run: pre-commit run --all-files --hook-stage manual --show-diff-on-failure
+      - name: Check the commits, the title and the text
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Dependabot quotes other projects' release notes in its title and text, so the script leaves those two out.
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/scripts/check_messages.py
+      # The project's own install, lint, types and tests follow here, each with the same kind of condition.
 ```
