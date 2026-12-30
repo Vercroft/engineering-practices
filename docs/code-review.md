@@ -27,7 +27,8 @@ These are not repeats, because each tells something new:
 
 - a **regression test** (a test that keeps a fixed fault from coming back), shown to fail before the fix;
 - a **planted fault** (a small mistake made on purpose, to see whether a test notices);
-- CI on a new head, on another system or version, or on the default branch after a merge;
+- CI on a new head, or on another system or version;
+- CI on the default branch after a merge, when branches are merged while they are behind it, or when that run deploys;
 - a check of something outside the code that may have changed: links, security advisories, the age of a version.
 
 **A test that fails and then passes on the same code** is a warning, not a pass. Find the cause: it can be in the code
