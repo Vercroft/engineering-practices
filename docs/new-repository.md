@@ -31,7 +31,8 @@ Never put `paths` on a check that a ruleset requires: when it is skipped, the pu
    adds only what is specific.
 6. **Add the leak patterns:** a `.gitleaks.toml` that keeps the default rules and adds your own formats (§7C.6).
 7. **Add the hooks:** `.pre-commit-config.yaml` from [the hooks](required-checks.md#where-a-check-lives), with the check
-   of commit messages (§6.8).
+   of commit messages (§6.8). A repository that reads real records also gets, on the maintainer's machine, the check that
+   compares them with the repository's values (§7A.4).
 8. **Add the CI of your kind** from the table, and the settings of your language: [Python](python.md),
    [TypeScript](frontend.md), [Go](go.md), [Rust](rust.md).
 9. **If it has dependencies or workflows,** add [the Dependabot file](dependabot.md#template), and for packages or images

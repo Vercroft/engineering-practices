@@ -65,7 +65,7 @@ unrelated work, and merged as §6.3 says.
 ## 4. Testing and CI runners
 
 1. Every fix gets a regression test that is shown to fail against the old code before the fix exists ("red first"), then pass, unless §4.7 says no test is needed.
-2. Prove tests can fail: deliberately break the code (mutation) and show the test catches it, in both directions.
+2. **Prove that a test can fail, where a mistake costs most (decision, 2027-01-01).** A new test of a rule is seen to fail first (item 1). On top of that at most three planted faults for a change, on changed lines only, and only for privacy, sign-in, money, data that can be lost, or a rule that decides something. Google's tool plants faults in changed code only and limits them for each review ([Practical Mutation Testing at Scale](https://arxiv.org/abs/2102.11378)).
 3. Where a guarantee genuinely cannot be tested, say so plainly instead of claiming coverage.
 4. Every test and CI step has a time limit, so a hang fails fast instead of burning minutes.
 5. Where CI runs: §7B.15 for public repositories.
@@ -128,6 +128,7 @@ unrelated work, and merged as §6.3 says.
    6. Take down or rebuild any deployed copies that still serve the leak. Check every published copy, including old deployments and preview URLs.
    7. Record an explicit maintainer exception for the rewrite.
    8. Re-clone every working copy and CI cache that may still hold the old objects.
+4. **Every value in an example, a test, a picture or a document is made up (decision, 2027-01-01),** in every repository, and none equals a value of a real person's paper: no date, number, amount or title. No commit, pull request or file says that a value was real. A repository that reads real records has a check on the maintainer's machine that compares the two and prints the place, never the value. CI cannot do it: it has no records.
 
 ## 7B. Supply chain
 
