@@ -7,6 +7,16 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §6.8 and §6.15, any person may be credited and only automation is refused. Decision record:
+  docs/decisions/2027-01-01-any-person-may-be-credited.md.
+- §4.2, at most three planted faults for a change, only where a mistake costs most; docs/code-review.md says the same.
+- §7A.4, every value in an example, a test, a picture or a document is made up.
+- docs/dependabot.md rule 16: how to pin a package that another one brings.
+- §7B.13: uv's age check is `uv lock --check --refresh`, and Rust repositories set Cargo's own minimum age
+  (docs/rust.md, docs/dependabot.md).
+- docs/python.md, "Files and paths": a `Path` inside the code, a named encoding below Python 3.15 with the ruff keys that
+  enforce it, large files in blocks, `Path.copy()`, no silent skip of a file, and one question to the system. No code
+  runs below 3.14.10, the minimum is a range, and a script brings its interpreter.
 - docs/new-repository.md: which kind a new repository is, and the steps to its first merged pull request. §1.9: a new rule
   reaches an existing repository with its next change to that part.
 - docs/required-checks.md, "A private repository where every job bills": few jobs, on pull requests only, with an example

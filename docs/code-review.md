@@ -57,13 +57,16 @@ Google's guide says only that trying a change matters most "when it has a user-f
 | The change | Read | Try |
 |---|---|---|
 | Words, moved code | Every line; that moved lines only moved | Nothing |
-| Ordinary code | Every line and its tests | A few planted faults in the changed lines |
+| Ordinary code | Every line and its tests | The changed part once, when its tests leave a doubt |
 | What a person sees | The same | Also use the changed part yourself, as that person would |
-| Privacy, security, money, data that can be lost | The same, and the code that calls it | Also more faults, and broken input: empty, too long, twice, late, without permission |
+| Privacy, security, sign-in, money, data that can be lost, a rule that decides something | The same, and the code that calls it | Also at most three planted faults, author and reviewer together, and broken input: empty, too long, twice, late, without permission |
 
 For the last row, [security-review.md](security-review.md) says what to try for each part that an application can have.
 
 ## How to plant a fault
+
+A change gets at most three, on changed lines only, and only where the last row above applies (standard §4.2,
+decision, 2027-01-01).
 
 1. Start with everything committed, so that the fault is easy to undo.
 2. Change one thing in the changed lines: turn a comparison round, remove a condition, return early.

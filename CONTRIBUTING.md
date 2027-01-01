@@ -16,6 +16,7 @@ the last column.
 |---|---|---|
 | Run every hook: suppressions, the gate test, zizmor, REUSE lint (gitleaks too, which CI skips) | `PATH="$VENV/bin:$PATH" pre-commit run --all-files --hook-stage manual` | Repository checks |
 | Check the links | `lychee --offline --no-progress './**/*.md'` | Local links |
+| Check files and credits (the shared [check-files-and-credits](https://github.com/Vercroft/.github/tree/main/check-files-and-credits); `.github/allowed-files.toml` lists our own files) | CI only, on the pull request | files-and-credits |
 
 ## Map
 
@@ -23,7 +24,7 @@ the last column.
 |---|---|
 | `STANDARD.md` | The numbered rules |
 | `docs/` | One guide per language, tool or practice; `docs/decisions/` holds why a rule exists |
-| `.github/` | CI, link, CodeQL and Scorecard workflows; the Dependabot file |
+| `.github/` | CI, link, files-and-credits, CodeQL and Scorecard workflows; the Dependabot file; the list of own files |
 | `.github/requirements/` | Hash-pinned CI tools (pre-commit, reuse, zizmor) |
 | `tests/` | The gate test and the suppression script's tests (standard library only): `python3 -B -m unittest discover -s tests` |
 | `.suppressions`, `scripts/check-suppressions.sh` | Every lint suppression, one line each, and the check that lists them (a copy of docs/suppressions.md's script) |

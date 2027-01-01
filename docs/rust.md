@@ -13,8 +13,9 @@ Primary:
   [`rust-version`](https://doc.rust-lang.org/cargo/reference/rust-version.html)
 - [CI] [Cargo: continuous integration](https://doc.rust-lang.org/cargo/guide/continuous-integration.html),
   [FAQ: Cargo.lock in version control](https://doc.rust-lang.org/cargo/faq.html),
-  [`--locked`](https://doc.rust-lang.org/cargo/commands/cargo-build.html),
-  [unstable `min-publish-age`](https://doc.rust-lang.org/cargo/reference/unstable.html)
+  [`--locked`](https://doc.rust-lang.org/cargo/commands/cargo-build.html)
+- [AGE] Cargo's [configuration](https://doc.rust-lang.org/cargo/reference/config.html) (`global-min-publish-age`) and
+  [Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/) (read 2027-01-01)
 - [TC] [rustup: overrides and `rust-toolchain.toml`](https://rust-lang.github.io/rustup/overrides.html);
   [Rust releases](https://blog.rust-lang.org/releases/): 1.99.0 on 2026-10-01, 1.99.1 on 2026-10-15
 - [CLIP] [Clippy lint groups](https://doc.rust-lang.org/stable/clippy/lints.html) and
@@ -33,7 +34,7 @@ Practitioner evidence:
   251M, tracing 230M, eyre 24M, snafu 23M, async-std 12M
 - [CJ] coreyja, [clippy::pedantic and workspace lints](https://coreyja.com/til/clippy-pedantic-workspace)
 
-Null results: Cargo has no stable release-age setting (`min-publish-age` is nightly only); libtest has no stable
+Null results: libtest has no stable
 per-test timeout that was found, which is why nextest is used (rule 7).
 
 ## Rules
@@ -105,10 +106,19 @@ The shared policy is [suppressions.md](suppressions.md): one rule, a reason, a s
 3. `cargo deny check` runs all four checks: advisories (vulnerable, unmaintained, yanked), licences, bans (named crates
    and duplicates) and sources (crates.io only) [DENY].
 4. Cooldown through Dependabot (`cargo` and `rust-toolchain` ecosystems, `default-days: 7` [DBT]; template in
-   [dependabot.md](dependabot.md)). Its cooldown covers only the crate it updates, and Cargo has no stable release-age
-   check, so transitive crates are covered by the cooldown alone (standard §7B.13; until a repository adopts the
-   `dependency-age` workflow the author checks by hand, dependabot.md rule 4). Adopt Cargo's `min-publish-age` once it is
-   stable [CI].
+   [dependabot.md](dependabot.md)). Its cooldown covers only the crate it updates. Cargo's own minimum age, stable since
+   Rust 1.100 [AGE], works when versions are chosen, so also for the crates below the direct ones (decision, 2027-01-01):
+
+   ```toml
+   # .cargo/config.toml
+   [registry]
+   global-min-publish-age = "7 days"
+   ```
+
+   It needs Cargo 1.100 or newer (the example pin below is older). A version that is already in `Cargo.lock` stays
+   [WS], and `cargo install` ignores it [AGE]. So it stands beside the cooldown and is no CI check (standard §7B.13;
+   until a repository adopts the `dependency-age` workflow the author checks by hand, dependabot.md rule 4). An urgent
+   fix sets `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow` for one update.
 5. CI installs `cargo-deny`, `cargo-nextest` and `cargo-hack` as exact versions: release binaries checked against
    their published SHA-256, or `cargo install --locked <tool>@<version>`.
 
