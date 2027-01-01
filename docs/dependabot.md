@@ -20,7 +20,8 @@ Primary:
   (2026-07-14): a 3-day default; we keep an explicit 7
 - [DBPNPM] [Dependabot now supports npm 12, pnpm 11 and 12, and Bun 1.4](https://github.blog/changelog/2026-10-20-dependabot-now-supports-npm-12-pnpm-11-and-12-and-bun-1-4/)
   (2026-10-20, read 2026-11-19)
-- [UVS] [uv settings](https://docs.astral.sh/uv/reference/settings/): `exclude-newer`, `exclude-newer-package`
+- [UVS] [uv settings](https://docs.astral.sh/uv/reference/settings/): `exclude-newer`, `exclude-newer-package`,
+  `constraint-dependencies` (read again 2027-01-01)
 - [IMG] [docker buildx imagetools inspect](https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/) and the
   [OCI image configuration](https://github.com/opencontainers/image-spec/blob/main/config.md) (`created`: "the combined date and time at which the image was created")
 - [KEV] CISA, [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
@@ -29,7 +30,8 @@ Primary:
 - [REV] [Dependabot reviewers option replaced by code owners](https://github.blog/changelog/2025-08-08-dependabot-reviewers-configuration-option-is-replaced-by-code-owners/) (2025-08-08)
 - [UVD] [uv: using Dependabot](https://docs.astral.sh/uv/guides/integration/dependabot/)
 - [PNPM] [pnpm dependency-resolution settings](https://pnpm.io/settings/dependency-resolution)
-- [CARGO] [Cargo unstable features: `min-publish-age`](https://doc.rust-lang.org/cargo/reference/unstable.html)
+- [CARGO] [Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/) and Cargo's
+  [configuration](https://doc.rust-lang.org/cargo/reference/config.html): `global-min-publish-age` (read 2027-01-01)
 - [GOREL] [Go release history](https://go.dev/doc/devel/release) (read 2026-11-16): "Each major Go release is supported until there are two newer major releases."
 - [GOTIME] [Go modules reference](https://go.dev/ref/mod) (read 2026-11-16): a proxy's `.info` `Time` is the "commit time"
 - [TRB] [Troubleshooting Dependabot on GitHub Actions](https://docs.github.com/en/code-security/dependabot/troubleshooting-dependabot/troubleshooting-dependabot-on-github-actions)
@@ -84,7 +86,7 @@ Practitioner evidence:
   (2026-02-26)
 
 Null results: GitHub's ecosystem table names no uv version above 0.11, and no GitHub announcement of uv support
-was found; Cargo has no stable release-age setting, and the go command has none
+was found; the go command has no release-age setting
 (see [go.md](go.md)). [OPT] does not say whether gomod updates the `toolchain` line in `go.mod` (read 2026-11-16). [OPT] does not say whether the
 `ignore` option's `update-types` applies to Docker; it works there (see rule 15).
 
@@ -198,6 +200,17 @@ was found; Cargo has no stable release-age setting, and the go command has none
     - **Pins Dependabot cannot read** (image pins in a JSON file, `.python-version`, scripts) follow the same rule by the
       by-hand routine (rule 5).
 
+16. **A fault in a package that another one brings (decision, 2027-01-01).**
+    - First look whether a newer version of the parent solves it. Then nothing is pinned.
+    - Else an entry that ends by itself. pnpm, under `overrides` in `pnpm-workspace.yaml`: `"name@<fixed": "fixed"`,
+      never the bare name, which would also hold back later versions [PNPM]. uv, in `[tool.uv]`:
+      `constraint-dependencies = ["name>=fixed"]` [UVS]. The comment names the advisory and when the line can go.
+    - pnpm warns about an override that matches nothing: take it out. It does not warn about a removal (`-`) [PNPM], and
+      uv does not warn about a constraint: look at those with the monthly update.
+    - A tool can carry its own copy of a package, which no override and no scanner reaches. Only the tool's update
+      helps.
+    - One advisory is looked for in every lockfile on the same day, not only where a scan is red.
+
 ## Runtime versions
 
 The table of rule 15. `Ignored` is the update types the repository's Dependabot entries ignore for the image. "Support"
@@ -227,7 +240,8 @@ Each in a scratch folder outside every repository, with pnpm 11.27.1 and uv 0.13
   `uv sync --locked`. A lock made with a newer cutoff (so a 5-day-old `anyio` is locked) fails both with exit 1
   ("Resolving despite existing lockfile due to addition of exclude newer span `P7D`"). `uv sync --frozen` exits 0 for
   that lock, so CI never uses it for this. **A lock whose `[options]` block is edited to claim the policy passes**
-  both checks with the young version inside (the gap below). `exclude-newer-package = { anyio = false }` is accepted.
+  both checks with the young version inside. `uv lock --check --refresh` refuses such a lock and passes a good one (run
+  2027-01-01 with uv 0.13.7). `exclude-newer-package = { anyio = false }` is accepted.
 - **Images:** `docker buildx imagetools inspect <image> --format '{{json .Image}}'` returns `created` per platform [IMG]
   for MCR, ghcr, Docker Hub and quay, for a tag or a digest, and for a single manifest or an index. A reproducible-build
   image returns `1970-01-01T00:00:00Z` on every platform, which an age check must treat as unknown.
@@ -241,8 +255,8 @@ re-run by hand ([required-checks.md](required-checks.md#a-private-repository-whe
 | Pin | Enforced by | Notes |
 |---|---|---|
 | pnpm lockfile | `minimumReleaseAge` in `pnpm-workspace.yaml`; `pnpm install --frozen-lockfile --lockfile-only` | direct and transitive entries |
-| uv lockfile | `exclude-newer = "7 days"`; `uv lock --check` | never `uv sync --frozen` |
-| Actions, Cargo | Dependabot cooldown | Cargo has no stable release-age setting [CARGO] |
+| uv lockfile | `exclude-newer = "7 days"`; `uv lock --check --refresh` | never `uv sync --frozen` |
+| Actions, Cargo | Dependabot cooldown | Cargo's `global-min-publish-age` works when versions are chosen, not in CI [CARGO] |
 | Go modules | Dependabot cooldown; the `Time` of each version the pull request adds (`go list -m -json`) | `Time` is the commit time [GOTIME]; rules in [go.md](go.md) |
 | Images | the image config's `created` date, below | no package manager checks it |
 
@@ -263,10 +277,8 @@ re-run by hand ([required-checks.md](required-checks.md#a-private-repository-whe
   (rule 8) and re-runs only the failed `dependency-age` run of each. It needs `actions: write` and
   `pull-requests: read`.
 - **Gaps accepted (decision, 2026-11-06):**
-  - A `uv.lock` whose `[options]` block was edited by hand to claim the policy passes with a young version inside.
-    Only a deliberate edit does that; Dependabot's uv follows `pyproject.toml` [UVD].
   - GitHub Actions are covered only by the cooldown: a SHA bump made by hand, and pins inside
-    `run:` lines, are unchecked. The same holds for Cargo.
+    `run:` lines, are unchecked. CI does not check Cargo either.
   - A Go module's `Time` is its commit time, set by its author (decision, 2026-11-16): it can be backdated, or predate
     the release (the go1.27.4 toolchain module shows 2026-11-02 for a release made 2026-11-10).
   - An image's `created` time is set by its builder. It can be forged or predate the push, so the check guards against

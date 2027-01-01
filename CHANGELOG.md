@@ -7,6 +7,9 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/dependabot.md rule 16: how to pin a package that another one brings.
+- §7B.13: uv's age check is `uv lock --check --refresh`, and Rust repositories set Cargo's own minimum age
+  (docs/rust.md, docs/dependabot.md).
 - docs/python.md, "Files and paths": a `Path` inside the code, a named encoding below Python 3.15 with the ruff keys that
   enforce it, large files in blocks, `Path.copy()`, no silent skip of a file, and one question to the system. No code
   runs below 3.14.10, the minimum is a range, and a script brings its interpreter.
