@@ -7,6 +7,9 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- docs/python.md, "Files and paths": a `Path` inside the code, a named encoding below Python 3.15 with the ruff keys that
+  enforce it, large files in blocks, `Path.copy()`, no silent skip of a file, and one question to the system. No code
+  runs below 3.14.10, the minimum is a range, and a script brings its interpreter.
 - docs/new-repository.md: which kind a new repository is, and the steps to its first merged pull request. §1.9: a new rule
   reaches an existing repository with its next change to that part.
 - docs/required-checks.md, "A private repository where every job bills": few jobs, on pull requests only, with an example

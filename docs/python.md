@@ -39,6 +39,11 @@ Primary:
   whose defaults ruff's `PLR09` rules keep (read 2026-12-16)
 - [PTW] pytest: [how to capture warnings](https://docs.pytest.org/en/stable/how-to/capture-warnings.html) and the
   [`strict` and `filterwarnings` options](https://docs.pytest.org/en/stable/reference/reference.html) (read 2026-12-16)
+- [PEP597] [PEP 597](https://peps.python.org/pep-0597/) (`EncodingWarning`) and [PEP686]
+  [PEP 686](https://peps.python.org/pep-0686/) (UTF-8 by default from 3.15) (read 2027-01-01)
+- [ENC] ruff, [unspecified-encoding (PLW1514)](https://docs.astral.sh/ruff/rules/unspecified-encoding/), and [PREV]
+  [preview](https://docs.astral.sh/ruff/preview/) (read 2027-01-01)
+- [PL] [pathlib, Python 3.14](https://docs.python.org/3.14/library/pathlib.html) (read 2027-01-01)
 
 Practitioner evidence:
 
@@ -156,11 +161,36 @@ layout was found; neither ruff nor mypy requires a reason on a suppression comme
 4. **Docstrings** on every module and on every class and function a module exports [PEP257], in triple double
    quotes, with a one-line summary first (enforced: `D` with the `pep257` convention; tests are exempt).
 
-### 3. Paths
+### 3. Files and paths
 
-`pathlib` only, never `os.path` (enforced: `PTH`, and `os.path` is a banned API). `os` stays for what pathlib does not
-cover (`os.environ`, process calls). When porting old code, check behaviour: pathlib normalises paths and os.path
-does not [PATH].
+1. `pathlib` only, never `os.path` (enforced: `PTH`, and `os.path` is a banned API). `os` stays for what pathlib does not
+   cover (`os.environ`, process calls). When porting old code, check behaviour: pathlib normalises paths and os.path
+   does not [PATH]. In a loop over very many files `os.path` may stay after a measurement (standard §3.6), with a
+   suppression and its reason (rule 9) (decision, 2027-01-01).
+2. **Inside the code a path is a `Path`.** A public function takes `str | os.PathLike[str]` and makes a `Path` of it
+   once (decision, 2027-01-01).
+3. **Name the encoding** where text is read or written, `encoding="utf-8"`, as long as the minimum is below Python 3.15.
+   From 3.15 on UTF-8 is the default [PEP686] (decision, 2027-01-01). A repository with a minimum below 3.15 enforces
+   this with ruff's `PLW1514` [ENC], a preview rule, by adding these three keys to its own `[tool.ruff.lint]` table.
+   They are not in the shared block (rule 10):
+
+   ```toml
+   preview = true                  # PLW1514 is a preview rule
+   explicit-preview-rules = true   # no other preview rule comes with it [PREV]
+   extend-select = ["PLW1514"]     # text read or written without an encoding
+   ```
+
+   Run 2027-01-01 with ruff 0.17.6 and the shared block: `path.read_text()` was reported with a minimum of 3.14.10 and
+   of 3.15, and on a sample the three keys added no finding but `PLW1514`.
+4. **A large file is read line by line or in blocks,** never whole (decision, 2027-01-01).
+5. `Path.copy()` and `Path.move()` (3.14) copy and move files and whole folders [PL] (decision, 2027-01-01).
+6. **A file that is missing or cannot be read is an error** when the result would be incomplete without it. It is never
+   skipped in silence (decision, 2027-01-01).
+7. **Ask the system once:** no repeated `exists()`, `stat()` or `resolve()`. A path from `iterdir()` already knows its
+   type, and `path.info.is_dir()` and `path.info.is_file()` (3.14) answer from that, where `path.is_dir()` asks again.
+   Size and time still need `stat()` [PL] (decision, 2027-01-01).
+
+No tool enforces points 2 and 4 to 7; review checks them.
 
 ### 4. Python version and typing
 
@@ -170,13 +200,17 @@ does not [PATH].
    old. Later bugfix releases (3.16.2 and on) follow the 7-day rule alone. Why: practitioners wait for the first bugfix
    release [BLIST], and until every library and tool they rely on supports the new release [PYSPEED]. Example: 3.15.0
    was released on 2026-10-09 and 3.15.1 on 2026-10-21 [PYDL], so 3.15 was adoptable from 2026-10-28.
+   No code of ours runs below Python 3.14.10, except as rule 4 allows (decision, 2027-01-01).
 2. **If one dependency is not ready** (no wheel for the new version, or its tests fail), the product stays on the
    previous version and records why: a comment beside `requires-python` naming the dependency and its upstream issue.
    The upgrade routine re-checks it.
 3. One version, stated everywhere it appears (`requires-python`, `.python-version`, mypy's `python_version`, the
-   Docker base image), and a check that they agree.
-4. **Scripts run by a system's own `python3` follow that version** and move when the system moves; their
-   `requires-python` and mypy `python_version` name it. They stay standard library only (rule 8.2).
+   Docker base image), and a check that they agree. The minimum is a range (decision, 2027-01-01): an application names
+   its own language version as the limit (on 3.14, `>=3.14.10,<3.15`); a library names no upper limit.
+4. **A script follows the same minimum and brings its interpreter** (decision, 2027-01-01), in a container image or
+   installed by uv beside the system's own. Where only a system's own older `python3` can run it (root on a host, rule
+   8.2), the script stays standard library only, its `requires-python` and mypy `python_version` name that version, with
+   the reason, and it moves when the system moves.
 5. A published library keeps a supported range instead, since its users choose their Python.
 6. **Full hints and mypy strict** on `src` and `tests` (`disallow-untyped-defs` and the rest of `--strict` [MYPY]).
 7. **Current syntax for the project's minimum Python** (`requires-python`): `list[int]` (585), `X | None` (604),
@@ -409,6 +443,9 @@ Disputed, and what we chose:
   only its own ignore comments ([decision](decisions/2026-12-11-pyrefly-as-a-second-type-checker.md)).
 - **pathlib over os.path.** os.path is not deprecated, and porting needs care because pathlib normalises paths
   [PATH]. We choose pathlib for one way of doing it, with exceptions in config.
+- **How to find a missing encoding.** Python's own `EncodingWarning` [PEP597] sees only lines that a test runs, and
+  other people's packages too. We take ruff's `PLW1514`, which reads every line of ours, although it is still a preview
+  rule [ENC].
 - **Classes.** [SWC] is one maintainer's talk, and no linter enforces it; the rule rests on review.
 - **Line length.** PEP 8 says 79, up to 99 for a team; ruff and Black default to 88; [GSG] says 80; repositories vary
   from 88 to 140. We take 99, PEP 8's own team maximum.
