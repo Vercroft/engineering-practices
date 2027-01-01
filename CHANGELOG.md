@@ -7,6 +7,8 @@ All notable changes to this repository are listed here, newest first, in the for
 
 ### Added
 
+- §6.8 and §6.15, any person may be credited and only automation is refused. Decision record:
+  docs/decisions/2027-01-01-any-person-may-be-credited.md.
 - §4.2, at most three planted faults for a change, only where a mistake costs most; docs/code-review.md says the same.
 - §7A.4, every value in an example, a test, a picture or a document is made up.
 - docs/dependabot.md rule 16: how to pin a package that another one brings.
