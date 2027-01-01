@@ -1,0 +1,14 @@
+# Files that the shared check of files and credits (.github/workflows/files-and-credits.yml) does not know by itself.
+# REUSE names a licence's text after the licence, so these names are all capitals.
+
+[[allow]]
+path = "STANDARD.md"
+reason = "the numbered rules, which this repository exists to hold"
+
+[[allow]]
+path = "LICENSES/CC-BY-4.0.txt"
+reason = "the licence of the rules and guides"
+
+[[allow]]
+path = "LICENSES/MIT.txt"
+reason = "the licence of the code samples, workflows, scripts and tests"
